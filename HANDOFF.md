@@ -1,6 +1,6 @@
 # HANDOFF — The Peoples Action website
 
-_Last updated: 2026-12-20 · branch `main` (deploys to GitHub Pages preview)_
+_Last updated: 2026-12-20 · branch `main` (deploys to https://www.thepeoplesaction.org)_
 
 ## State
 Site rebuilt around TPA's December 2026 "Website Outline" doc (content + 27 photos + new seal artwork supplied by TPA).
@@ -26,9 +26,9 @@ Site rebuilt around TPA's December 2026 "Website Outline" doc (content + 27 phot
 9. **Volunteer Agreement & Release Packet** — not supplied; the interest form tells volunteers TPA will send it.
 10. **Home video** — doc mentions "maybe a video"; none supplied. YouTube is linked in the social band.
 11. **Impact report PDFs** — the old Wix links now 404, so they were removed. Send the PDFs if they should be republished.
-12. **Domain** — doc says the domain is **thepeoplesaction.com** (bought through Wix; email on Google Workspace). `SITE_URL` in `scripts/build.mjs` and the canonical tags still say thepeoplesaction.org — confirm which domain the site will live on before go-live.
+12. **Domain — DONE 2026-12-20.** Site is live at https://www.thepeoplesaction.org (GitHub Pages custom domain, HTTPS enforced). In Wix DNS for thepeoplesaction.org: A records → 185.199.108.153 / .109 / .110 / .111, `www` CNAME → hoyeneyi.github.io (previous Wix values: A 185.230.63.107/.186/.171, www → cdn3.wixdns.net). thepeoplesaction.com was NOT changed — it carries the Google Workspace email (MX → aspmx.l.google.com). Both domains stay registered at Wix (renew 2031 / 2029); no Wix site plan is needed.
 
 ## Still open from the first build
 - Connect Firebase (docs/ADMIN-GUIDE.md); org-owned Google account.
 - Run Firestore rules in the emulator.
-- Domain switch only after TPA approves. Do **not** cancel Wix before the domain is moved (it holds the domain; cancelling first could break email).
+- Do **not** cancel the Wix account: it still holds both domain registrations and the DNS for the .com email. Only a Wix *site plan* is unnecessary.
