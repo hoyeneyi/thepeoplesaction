@@ -145,7 +145,7 @@ function eventForm(e = {}) {
     <div class="field"><label for="ev-title">Title *</label><input class="input" id="ev-title" name="title" required maxlength="140" value="${esc(ev.title)}"></div>
     <div class="form-row">
       <div class="field"><label for="ev-cat">Program</label><select class="select" id="ev-cat" name="category">${CATEGORIES.map((c) => `<option value="${c.id}"${c.id === ev.category ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>
-      <div class="field"><label for="ev-chapter">Chapter</label><select class="select" id="ev-chapter" name="chapter">${CHAPTERS.map((c) => `<option value="${c.id}"${c.id === ev.chapter ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>
+      ${CHAPTERS.length > 1 ? `<div class="field"><label for="ev-chapter">Chapter</label><select class="select" id="ev-chapter" name="chapter">${CHAPTERS.map((c) => `<option value="${c.id}"${c.id === ev.chapter ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>` : `<input type="hidden" name="chapter" value="${esc(CHAPTERS[0].id)}">`}
     </div>
     <label class="check"><input type="checkbox" name="allDay"${ev.allDay ? ' checked' : ''}> All-day event</label>
     <div class="form-row">
@@ -461,7 +461,14 @@ function initTeam() {
 // ---------------- Inbox ----------------
 let messages = [];
 let msgFilter = 'new';
-const TOPICS = { general: 'General', volunteer: 'Volunteer', 'block-club': 'Block club', 'property-tax': 'Property tax help', entrepreneur: 'Entrepreneur workshop', resources: 'Resources', army: 'Peoples Army', politics: 'Peoples Politics', houston: 'Houston', donation: 'Donations', media: 'Media / partnership' };
+const TOPICS = {
+  general: 'General', volunteer: 'Volunteer', 'volunteer-atb': 'Volunteer · Adopt The Block', 'volunteer-athletics': 'Volunteer · CVI Athletics',
+  'volunteer-community': 'Volunteer · Tuesday in the Community', 'volunteer-events': 'Volunteer · Community events',
+  'cvi-referral': 'CVI referral', 'mentoring-school': 'School mentoring', athletics: 'CVI Athletics', 'adopt-the-block': 'Adopt The Block',
+  community: 'Tuesday in the Community', partnership: 'Partnership', donation: 'Donations', media: 'Media',
+  // older topics from the previous site
+  'block-club': 'Block club', 'property-tax': 'Property tax help', entrepreneur: 'Entrepreneur workshop', resources: 'Resources', army: 'Peoples Army', politics: 'Peoples Politics', houston: 'Houston',
+};
 function renderInbox() {
   const list = messages.filter((m) => msgFilter === 'all' || (m.status || 'new') === msgFilter);
   const unread = messages.filter((m) => (m.status || 'new') === 'new').length;

@@ -9,6 +9,5 @@ export const CATEGORIES = [
 ];
 export const CHAPTERS = [
   { id: 'detroit', label: 'Detroit' },
-  { id: 'houston', label: 'Houston' },
 ];
 export const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || 'Community';
