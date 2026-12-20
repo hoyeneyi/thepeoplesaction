@@ -8,7 +8,14 @@
 // While FIREBASE_CONFIG is null the public site still works: it reads the static
 // files in /assets/data/ and the contact form falls back to opening an email.
 
-export const FIREBASE_CONFIG = null;
+export const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDj8CrTNZi2bu9kLSfibJ71NAZF2tOdIaw",
+  authDomain: "the-peoples-action-website.firebaseapp.com",
+  projectId: "the-peoples-action-website",
+  storageBucket: "the-peoples-action-website.firebasestorage.app",
+  messagingSenderId: "1023791940007",
+  appId: "1:1023791940007:web:8e7eda7c306944885d3682"
+};
 /* Example:
 export const FIREBASE_CONFIG = {
   apiKey: "…",

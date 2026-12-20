@@ -28,7 +28,13 @@ Site rebuilt around TPA's December 2026 "Website Outline" doc (content + 27 phot
 11. **Impact report PDFs** — the old Wix links now 404, so they were removed. Send the PDFs if they should be republished.
 12. **Domain — DONE 2026-12-20.** Site is live at https://www.thepeoplesaction.org (GitHub Pages custom domain, HTTPS enforced). In Wix DNS for thepeoplesaction.org: A records → 185.199.108.153 / .109 / .110 / .111, `www` CNAME → hoyeneyi.github.io (previous Wix values: A 185.230.63.107/.186/.171, www → cdn3.wixdns.net). thepeoplesaction.com was NOT changed — it carries the Google Workspace email (MX → aspmx.l.google.com). Both domains stay registered at Wix (renew 2031 / 2029); no Wix site plan is needed.
 
+## Firebase (connected 2026-12-20)
+- Project **the-peoples-action-website** (console: https://console.firebase.google.com/project/the-peoples-action-website), Spark (free) plan, Firestore in nam5, Email/Password sign-in, `www.thepeoplesaction.org` authorized, `firebase/firestore.rules` published.
+- Owned by Hafeez's personal Google account (oyeneyinhafeez@gmail.com) — his umich account can't create projects. **To do:** add a TPA Google account as Owner (Project settings → Users and permissions) so TPA isn't dependent on one person.
+- Staff login: one shared user, info@thepeoplesaction.com (password set by Hafeez, never stored here). It is listed in `admins/{uid}`.
+- No email alert on new messages: staff check the portal Inbox.
+- `npm test` forces `FIREBASE_CONFIG` to null (static checks) or the local mock (admin checks); it never touches the real project.
+
 ## Still open from the first build
-- Connect Firebase (docs/ADMIN-GUIDE.md); org-owned Google account.
 - Run Firestore rules in the emulator.
 - Do **not** cancel the Wix account: it still holds both domain registrations and the DNS for the .com email. Only a Wix *site plan* is unnecessary.

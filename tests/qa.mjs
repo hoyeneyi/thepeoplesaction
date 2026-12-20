@@ -49,15 +49,17 @@ async function newPage(width, { mockFirebase = false, fixtures = null } = {}) {
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('requestfailed', (r) => { if (r.url().startsWith(BASE) && r.failure()?.errorText !== 'net::ERR_ABORTED') page.errors.push('Request failed: ' + r.url() + ' ' + r.failure()?.errorText); }); // aborted = cancelled by a navigation, not a broken asset
   await ctx.route(/paypal\.com|calendar\.google\.com|google\.com\/maps/, (r) => r.fulfill({ status: 200, body: 'external' }));
+  // The live site has a real Firebase config. Tests never touch it: static-mode checks run with
+  // FIREBASE_CONFIG = null, and admin checks swap in the local mock below.
+  await ctx.route('**/assets/js/config.js', async (r) => {
+    const res = await r.fetch();
+    const body = (await res.text()).replace(/export const FIREBASE_CONFIG = (null|\{[\s\S]*?\});/, mockFirebase ? 'export const FIREBASE_CONFIG = { projectId: "mock" };' : 'export const FIREBASE_CONFIG = null;');
+    r.fulfill({ response: res, body });
+  });
   if (mockFirebase) {
     await ctx.route('**/firebasejs/**', (r) => {
       const f = r.request().url().split('/').pop();
       r.fulfill({ status: 200, contentType: 'text/javascript', body: readFileSync(join(root, 'tests/mock-firebase', f), 'utf8') });
-    });
-    await ctx.route('**/assets/js/config.js', async (r) => {
-      const res = await r.fetch();
-      const body = (await res.text()).replace('export const FIREBASE_CONFIG = null;', 'export const FIREBASE_CONFIG = { projectId: "mock" };');
-      r.fulfill({ response: res, body });
     });
   }
   if (fixtures) await ctx.addInitScript((d) => { window.__TPA_DATA = d; }, fixtures);
@@ -421,6 +423,7 @@ section('Admin portal — static setup screen, then full flow against a mocked F
 section('Reduced motion');
 {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } });
+  await ctx.route('**/assets/js/config.js', async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/export const FIREBASE_CONFIG = (null|\{[\s\S]*?\});/, 'export const FIREBASE_CONFIG = null;') }); });
   const p = await ctx.newPage();
   await p.goto(BASE + '/');
   const dur = await p.$eval('.nav', (e) => getComputedStyle(e).transitionDuration);
