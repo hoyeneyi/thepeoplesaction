@@ -16,7 +16,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const PAGES = ['/', '/about/', '/adopt-the-block/', '/peopleseconomy/', '/detroitpeoplescommunity/', '/peoplesarmy/', '/peoplespolitics/', '/houston/', '/events/', '/contact-us/', '/donate/', '/groups/', '/admin/', '/this-page-does-not-exist'];
+const PAGES = ['/', '/about/', '/programs/', '/programs/cvi/', '/adopt-the-block/', '/programs/cvi-athletics/', '/programs/cvi-mentoring/', '/get-involved/', '/events/', '/contact-us/', '/donate/', '/admin/', '/this-page-does-not-exist'];
+// Retired Wix-era URLs: kept alive as redirects to the closest new page
+const MOVED = { '/peopleseconomy/': '/programs/', '/detroitpeoplescommunity/': '/programs/', '/peoplesarmy/': '/programs/cvi/', '/peoplespolitics/': '/about/', '/houston/': '/about/', '/groups/': '/get-involved/' };
 const WIDTHS = [1440, 1024, 768, 390, 360];
 
 let failures = 0, passes = 0;
@@ -28,16 +30,16 @@ const FIXTURE = {
   events: [
     { id: 'e1', title: 'Adopt The Block clean-up', category: 'adopt-the-block', chapter: 'detroit', start: day(2), end: day(2, 13), location: 'Test location A', address: '123 Test St, Detroit, MI', description: 'Fixture event for automated tests.', published: true },
     { id: 'e2', title: 'Community meeting', category: 'meeting', chapter: 'detroit', start: day(5, 18), end: day(5, 20), location: 'Test hall', description: 'Fixture.', published: true },
-    { id: 'e3', title: 'Self-defense training', category: 'army', chapter: 'detroit', start: day(9, 11), published: true },
+    { id: 'e3', title: 'Basketball tournament', category: 'athletics', chapter: 'detroit', start: day(9, 11), published: true },
     { id: 'e4', title: 'Houston block day', category: 'adopt-the-block', chapter: 'houston', start: day(12, 9), allDay: true, published: true },
-    { id: 'e5', title: 'Draft that must not show', category: 'economy', start: day(3), published: false },
-    { id: 'e6', title: 'Past event', category: 'economy', start: day(-20), published: true },
+    { id: 'e5', title: 'Draft that must not show', category: 'mentoring', start: day(3), published: false },
+    { id: 'e6', title: 'Past event', category: 'mentoring', start: day(-20), published: true },
   ],
   content: { fields: { 'home.hero.kicker': 'Fixture kicker text' }, announcement: { active: true, text: 'Fixture announcement', linkText: 'Details', linkUrl: '/events/' } },
 };
 
 const { server, url: BASE } = await serve(PUBLIC);
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
 async function newPage(width, { mockFirebase = false, fixtures = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
@@ -45,7 +47,7 @@ async function newPage(width, { mockFirebase = false, fixtures = null } = {}) {
   page.errors = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('pageerror', (e) => page.errors.push(e.message));
-  page.on('requestfailed', (r) => { if (r.url().startsWith(BASE)) page.errors.push('Request failed: ' + r.url()); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith(BASE) && r.failure()?.errorText !== 'net::ERR_ABORTED') page.errors.push('Request failed: ' + r.url() + ' ' + r.failure()?.errorText); }); // aborted = cancelled by a navigation, not a broken asset
   await ctx.route(/paypal\.com|calendar\.google\.com|google\.com\/maps/, (r) => r.fulfill({ status: 200, body: 'external' }));
   if (mockFirebase) {
     await ctx.route('**/firebasejs/**', (r) => {
@@ -97,6 +99,13 @@ for (const path of PAGES) {
     ok(errs.length === 0, `${path} @${w}: console/page errors: ${errs.join(' | ')}`);
     await page.context().close();
   }
+}
+
+section('Retired URLs redirect');
+for (const [from, to] of Object.entries(MOVED)) {
+  const r = await fetch(BASE + from);
+  const html = await r.text();
+  ok(r.status === 200 && html.includes(`url=${to}`) && html.includes(`href="${to}"`), `${from} redirects to ${to}`);
 }
 
 // ---------------------------------------------------------------- 2. Accessibility (axe)
@@ -152,7 +161,7 @@ section('Navigation — desktop dropdown + mobile menu + keyboard');
   await page.keyboard.press('Escape');
   ok(!(await page.locator('#sub-programs').isVisible()), 'Escape closes submenu');
   ok(await toggle.evaluate((e) => e === document.activeElement), 'Focus returns to Programs button after Escape');
-  await page.goto(BASE + '/peoplesarmy/');
+  await page.goto(BASE + '/programs/cvi/');
   ok((await toggle.getAttribute('aria-current')) === 'page', 'Programs marked current on a program page');
   await page.keyboard.press('Tab');
   ok(await page.evaluate(() => document.activeElement.classList.contains('skip-link')), 'First Tab focuses “Skip to content”');
@@ -176,8 +185,8 @@ section('Navigation — desktop dropdown + mobile menu + keyboard');
 section('Contact form — validation, topic preselect, fallback');
 {
   const page = await newPage(1024);
-  await page.goto(BASE + '/contact-us/?topic=property-tax#contact-form');
-  ok((await page.inputValue('#cf-topic')) === 'property-tax', 'Topic preselected from ?topic=');
+  await page.goto(BASE + '/contact-us/?topic=cvi-referral#contact-form');
+  ok((await page.inputValue('#cf-topic')) === 'cvi-referral', 'Topic preselected from ?topic=');
   await page.click('[data-contact-form] [type=submit]');
   ok((await page.getAttribute('#cf-name', 'aria-invalid')) === 'true', 'Empty name flagged aria-invalid');
   ok(await page.locator('#cf-email-err').isVisible(), 'Email error shown');
@@ -193,8 +202,47 @@ section('Contact form — validation, topic preselect, fallback');
   await status.waitFor();
   const href = await status.locator('a').getAttribute('href');
   ok(href?.startsWith('mailto:info@thepeoplesaction.com') && href.includes('Hello'), 'Static mode falls back to a pre-filled email to info@thepeoplesaction.com');
-  await page.click('a[data-topic="army"]');
-  ok((await page.inputValue('#cf-topic')) === 'army', 'In-page topic links set the topic');
+  await page.click('a[data-topic="mentoring-school"]');
+  ok((await page.inputValue('#cf-topic')) === 'mentoring-school', 'In-page topic links set the topic');
+  await page.context().close();
+}
+
+section('Volunteer interest form — required age, extras folded into the message');
+{
+  const page = await newPage(1024);
+  await page.goto(BASE + '/get-involved/?topic=volunteer-athletics#volunteer');
+  ok((await page.inputValue('#cf-topic')) === 'volunteer-athletics', 'Program preselected from ?topic=');
+  await page.fill('#cf-name', 'Test Volunteer');
+  await page.fill('#cf-email', 'vol@example.org');
+  await page.click('[data-contact-form] [type=submit]');
+  ok(await page.locator('#cf-age-err').isVisible(), 'Age is required');
+  ok(await page.evaluate(() => document.activeElement.id === 'cf-age'), 'Focus moves to the age field');
+  await page.selectOption('#cf-age', '18+');
+  await page.fill('#cf-avail', 'Saturdays');
+  await page.click('[data-contact-form] [type=submit]');
+  const status = page.locator('[data-form-status]');
+  await status.waitFor();
+  const href = decodeURIComponent((await status.locator('a').getAttribute('href')) || '');
+  ok(href.includes('Age: 18 or older') && href.includes('Availability: Saturdays') && href.includes('CVI Athletics'), 'Volunteer details included in the fallback email');
+  await page.context().close();
+}
+
+section('Gallery lightbox');
+{
+  const page = await newPage(1280);
+  await page.goto(BASE + '/programs/cvi/');
+  const first = page.locator('.gallery [data-lightbox]').first();
+  await first.click();
+  const lb = page.locator('dialog.lightbox');
+  ok(await lb.isVisible(), 'Lightbox opens');
+  const src1 = await lb.locator('img').getAttribute('src');
+  await page.keyboard.press('ArrowRight');
+  ok((await lb.locator('img').getAttribute('src')) !== src1, 'Arrow key moves to next photo');
+  ok(((await lb.locator('img').getAttribute('alt')) || '').length > 10, 'Lightbox image has alt text');
+  await page.keyboard.press('Escape');
+  ok(!(await lb.isVisible()), 'Escape closes lightbox');
+  ok(await first.evaluate((e) => e === document.activeElement), 'Focus returns to the photo link');
+  ok(page.errors.length === 0, 'No errors on gallery page: ' + page.errors.join(' | '));
   await page.context().close();
 }
 
@@ -202,8 +250,8 @@ section('Contact form — validation, topic preselect, fallback');
 section('Donate — PayPal recipient, amount, designation');
 {
   const page = await newPage(1024);
-  await page.goto(BASE + '/donate/?designation=Detroit%20Peoples%20Community');
-  ok((await page.inputValue('[data-designation]')) === 'Detroit Peoples Community', 'Designation preselected from URL');
+  await page.goto(BASE + '/donate/?designation=Adopt%20The%20Block');
+  ok((await page.inputValue('[data-designation]')) === 'Adopt The Block', 'Designation preselected from URL');
   await page.check('input[name=preset][value="50"]');
   ok((await page.inputValue('#dn-amount')) === '50', 'Preset amount fills the amount field');
   let posted = null;
@@ -213,7 +261,7 @@ section('Donate — PayPal recipient, amount, designation');
   ok(params.get('cmd') === '_donations', 'PayPal cmd=_donations');
   ok(params.get('business') === 'info@thepeoplesaction.com', 'PayPal recipient unchanged from existing site');
   ok(params.get('amount') === '50', 'Amount sent to PayPal');
-  ok(params.get('item_name') === 'The Peoples Action — Detroit Peoples Community', 'Designation sent as item_name');
+  ok(params.get('item_name') === 'The Peoples Action — Adopt The Block', 'Designation sent as item_name');
   ok(!params.has('preset'), 'UI-only preset field not sent');
   await page.context().close();
 }
@@ -225,7 +273,8 @@ section('Calendar — upcoming lists, month grid, filters, details dialog');
   await page.goto(BASE + '/');
   await page.waitForSelector('[data-events] .event-item');
   const titles = await page.$$eval('[data-events] .event-item h3', (h) => h.map((x) => x.textContent));
-  ok(titles.length === 3 && titles[0] === 'Adopt The Block clean-up', `Home shows next 3 upcoming events in order (got ${titles.join(', ')})`);
+  ok(titles.length === 3 && titles.includes('Adopt The Block clean-up'), `Home shows next 3 upcoming events (got ${titles.join(', ')})`);
+  ok(new Set(titles).size === titles.length, 'Home shows only the next session of each weekly program');
   ok(!titles.includes('Draft that must not show') && !titles.includes('Past event'), 'Drafts and past events hidden');
   ok((await page.textContent('[data-cms="home.hero.kicker"]')) === 'Fixture kicker text', 'Admin-edited text overrides default');
   ok(await page.locator('[data-announce]').isVisible(), 'Announcement banner shows when active');
@@ -233,11 +282,15 @@ section('Calendar — upcoming lists, month grid, filters, details dialog');
   await page.goto(BASE + '/events/');
   await page.waitForSelector('[data-cal-agenda] .event-item');
   ok((await page.locator('.cal-grid .cal-ev').count()) >= 1, 'Month grid renders events');
+  ok((await page.locator('.cal-grid .cal-ev', { hasText: 'CVI Fellowship' }).count()) >= 12, 'Weekly CVI Fellowship classes appear on the month grid');
   await page.click('[data-view="list"]');
-  const upcomingCount = await page.locator('[data-cal-agenda] .event-item').count();
-  ok(upcomingCount === 4, `Upcoming view lists 4 published future events (got ${upcomingCount})`);
-  await page.click('[data-filter="army"]');
+  const fixtureTitles = ['Adopt The Block clean-up', 'Community meeting', 'Basketball tournament', 'Houston block day'];
+  const listed = await page.$$eval('[data-cal-agenda] .event-item h3', (h) => h.map((x) => x.textContent));
+  ok(fixtureTitles.every((t) => listed.includes(t)) && !listed.includes('Draft that must not show') && !listed.includes('Past event'), `Upcoming view lists the 4 published future events (got ${listed.filter((t) => !/CVI Fellowship|Tuesday in the Community/.test(t)).join(', ')})`);
+  await page.click('[data-filter="athletics"]');
   ok((await page.locator('[data-cal-agenda] .event-item').count()) === 1, 'Program filter narrows the list');
+  await page.click('[data-filter="community"]');
+  ok((await page.$$eval('[data-cal-agenda] .event-item h3', (h) => h.every((x) => x.textContent === 'Tuesday in the Community'))), 'Tuesday in the Community filter shows only drop-in sessions');
   await page.click('[data-filter="all"]');
   await page.click('[data-cal-agenda] [data-open-event="e1"]');
   const dlg = page.locator('#event-dialog');
@@ -248,9 +301,9 @@ section('Calendar — upcoming lists, month grid, filters, details dialog');
   ok(!(await dlg.isVisible()), 'Escape closes dialog');
   ok(await page.evaluate(() => document.activeElement?.dataset.openEvent === 'e1'), 'Focus returns to the Details button');
 
-  await page.goto(BASE + '/houston/');
+  await page.goto(BASE + '/programs/cvi-athletics/');
   await page.waitForSelector('[data-events] .event-item');
-  ok((await page.$$eval('[data-events] .event-item h3', (h) => h.map((x) => x.textContent))).join() === 'Houston block day', 'Houston page shows only Houston events');
+  ok((await page.$$eval('[data-events] .event-item h3', (h) => h.map((x) => x.textContent))).join() === 'Basketball tournament', 'Program page shows only its own events');
   ok(page.errors.length === 0, 'No errors on calendar pages: ' + page.errors.join(' | '));
   await page.context().close();
 }
@@ -311,7 +364,7 @@ section('Admin portal — static setup screen, then full flow against a mocked F
   await page.click('#tab-team');
   await page.click('[data-import-team]');
   await page.locator('[data-team-list] h3', { hasText: 'Negus Vu' }).waitFor();
-  ok((await page.locator('[data-team-list] .admin-row').count()) === 5, 'Original team imported (5 people)');
+  ok((await page.locator('[data-team-list] .admin-row').count()) === 9, 'Current staff imported (9 people)');
 
   // public site sees it (same browser context = same mock database)
   const pub = await page.context().newPage();
@@ -324,7 +377,8 @@ section('Admin portal — static setup screen, then full flow against a mocked F
   ok((await pub.textContent('[data-announce-text]')) === 'QA banner', 'Public page shows banner');
   await pub.goto(BASE + '/about/');
   await pub.waitForTimeout(300);
-  ok((await pub.locator('[data-team="detroit"] .person').count()) === 3, 'About page renders team from database');
+  ok((await pub.locator('[data-team="detroit"] .person').count()) === 9, 'About page renders team from database');
+  ok(await pub.locator('.team--outreach').isHidden(), 'Static outreach list hidden when the database team is shown');
 
   // contact form → inbox
   await pub.goto(BASE + '/contact-us/?topic=volunteer');

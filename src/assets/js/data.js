@@ -45,6 +45,8 @@ export function normalizeEvent(raw, id) {
     link: String(raw.link || ''),
     linkLabel: String(raw.linkLabel || ''),
     published: raw.published !== false,
+    timeNote: String(raw.timeNote || ''),
+    recurring: Boolean(raw.recurring),
   };
 }
 
@@ -60,6 +62,32 @@ async function staticJson(path, fallback) {
     return fallback;
   }
 }
+
+// ---------- Recurring program schedule ----------
+// Weekly sessions (CVI Fellowship, Tuesday in the Community) live in a static file and are
+// expanded into dated occurrences, so they appear on the calendar with or without Firebase.
+let recurringCache = null;
+export async function loadRecurring(now = new Date()) {
+  if (!recurringCache) recurringCache = await staticJson('/assets/data/recurring.json', []);
+  const from = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+  const to = new Date(now.getFullYear(), now.getMonth() + 13, 0);
+  const out = [];
+  for (const r of recurringCache) {
+    const [sh, sm] = String(r.startTime || '00:00').split(':').map(Number);
+    const [eh, em] = String(r.endTime || '').split(':').map(Number);
+    for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+      if (!(r.weekdays || []).includes(d.getDay())) continue;
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if ((r.skipDates || []).includes(iso)) continue;
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), r.allDay ? 0 : sh, r.allDay ? 0 : sm);
+      const end = r.allDay || Number.isNaN(eh) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate(), eh, em);
+      const key = `${start.getFullYear()}-${start.getMonth() + 1}-${start.getDate()}`;
+      out.push({ ...normalizeEvent({ ...r, start, end, recurring: true }, `${r.id}-${key}`), series: r.id });
+    }
+  }
+  return out;
+}
+const withRecurring = async (list) => [...list, ...(await loadRecurring().catch(() => []))];
 
 // ---------- Events ----------
 export async function loadEvents() {
@@ -80,14 +108,14 @@ export async function watchEvents(cb) {
   const o = override();
   const f = !o && (await firebase());
   if (!f) {
-    cb(await loadEvents());
+    cb(await withRecurring(await loadEvents()));
     return () => {};
   }
   const { collection, query, where, onSnapshot } = f.fs;
   return onSnapshot(
     query(collection(f.db, 'events'), where('published', '==', true)),
-    (snap) => cb(snap.docs.map((d) => normalizeEvent(d.data(), d.id)).filter((e) => e.start)),
-    async () => cb(await staticJson('/assets/data/events.json', []).then((l) => l.map((e) => normalizeEvent(e))))
+    async (snap) => cb(await withRecurring(snap.docs.map((d) => normalizeEvent(d.data(), d.id)).filter((e) => e.start))),
+    async () => cb(await withRecurring(await staticJson('/assets/data/events.json', []).then((l) => l.map((e) => normalizeEvent(e)))))
   );
 }
 

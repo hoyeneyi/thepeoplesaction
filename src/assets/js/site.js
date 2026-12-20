@@ -74,20 +74,65 @@ function esc(s) {
 }
 const safeUrl = (u) => (/^(https:\/\/|\/)/.test(u || '') ? u : '');
 
+const initials = (n) => String(n || '').split(',')[0].trim().split(/\s+/).map((w) => w[0] || '').slice(0, 2).join('').toUpperCase();
+
 async function applyTeam() {
   const host = $('[data-team]');
   if (!host) return;
   const people = await loadTeam(host.dataset.team);
   if (!people) return;
+  $$('[data-team-extra]').forEach((el) => { el.hidden = true; });
   host.innerHTML = people.map((p) => `
     <article class="person">
-      <figure class="photo">${safeUrl(p.photoUrl) ? `<img src="${esc(url(safeUrl(p.photoUrl)))}" alt="Portrait of ${esc(p.name)}" loading="lazy">` : ''}</figure>
+      ${safeUrl(p.photoUrl) ? `<figure class="photo"><img src="${esc(url(safeUrl(p.photoUrl)))}" alt="Portrait of ${esc(p.name)}" loading="lazy"></figure>` : `<div class="monogram" aria-hidden="true"><span>${esc(initials(p.name))}</span></div>`}
       <h3>${esc(p.name)}</h3>
       <p class="role kicker muted">${esc(p.role)}</p>
-      ${p.bio ? `<details><summary>Read bio</summary><p>${esc(p.bio)}</p></details>` : ''}
+      ${p.bio ? `<details><summary>Read bio<span class="visually-hidden"> — ${esc(p.name)}</span></summary>${esc(p.bio).split(/\n{2,}/).map((t) => `<p>${t}</p>`).join('')}</details>` : ''}
     </article>`).join('');
 }
 
+// Gallery lightbox: links marked data-lightbox open the full photo in a dialog.
+function initLightbox() {
+  const links = $$('[data-lightbox]');
+  if (!links.length) return;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'lightbox';
+  dlg.setAttribute('aria-label', 'Photo viewer');
+  const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
+  dlg.innerHTML = `<img alt=""><div class="lb-bar"><span data-lb-count></span><div>
+    <button type="button" data-lb="-1" aria-label="Previous photo">${ico('M15 5l-7 7 7 7')}</button>
+    <button type="button" data-lb="1" aria-label="Next photo">${ico('M9 5l7 7-7 7')}</button>
+    <button type="button" data-lb-close aria-label="Close photo viewer">${ico('M5 5l14 14M19 5L5 19')}</button></div></div>`;
+  document.body.append(dlg);
+  let group = [], i = 0, trigger = null;
+  const show = () => {
+    const a = group[i];
+    const img = dlg.querySelector('img');
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt || '';
+    dlg.querySelector('[data-lb-count]').textContent = `${i + 1} / ${group.length}`;
+  };
+  const step = (d) => { i = (i + d + group.length) % group.length; show(); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-lightbox]');
+    if (!a) return;
+    e.preventDefault();
+    trigger = a;
+    group = [...(a.closest('.gallery') || document).querySelectorAll('[data-lightbox]')];
+    i = group.indexOf(a);
+    show();
+    dlg.showModal();
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.closest('[data-lb-close]')) return dlg.close();
+    const b = e.target.closest('[data-lb]');
+    if (b) step(Number(b.dataset.lb));
+  });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  dlg.addEventListener('close', () => trigger?.focus());
+}
+
 initNav();
+initLightbox();
 loadContent().then(applyContent).catch(() => {});
 applyTeam().catch(() => {});

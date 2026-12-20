@@ -303,11 +303,78 @@ async function initContent() {
 // ---------------- Team ----------------
 let team = [];
 const SEED_TEAM = [
-  { name: 'Negus Vu', role: 'President', chapter: 'detroit', order: 1, photoUrl: '/assets/img/team-negus-vu-800.jpg', bio: 'Negus Vu, founder and president of Detroit Peoples Community, was once a high-school dropout. In his early twenties he suffered from the lack of job opportunities and exposure that led him down a narrow path. He now combats the same cultural deviance that plagued his development for years through community organizing centered on direct services and personal transformational leadership. Vu has a background in Biology from Wayne State University and owns and operates several small businesses.' },
-  { name: 'Jacqueline Robinson', role: 'Chief Operation Officer', chapter: 'detroit', order: 2, photoUrl: '/assets/img/team-jacqueline-robinson-800.jpg', bio: 'Jacqueline Robinson is the vice president of Detroit Peoples Community and holds a bachelor’s degree in Social Work. She was previously employed with the State of Michigan and has a background in case management, specifically with children and families. She also owns a home health agency and has used her experience to help fellow entrepreneurs develop their own business plans. Jackie’s passion is helping underserved Detroiters by directing them to resources that can resolve their problems.' },
-  { name: 'Sam Miller', role: 'Community Activist', chapter: 'detroit', order: 3, photoUrl: '/assets/img/team-sam-miller-800.jpg', bio: 'Sam Miller, activist and rap artist, grew up on the east side of Detroit in what is known as the “Redzone.” At an early age Sam experienced the hardship of growing up around gang culture and violence, and he works to inspire directly impacted people to be self-determined and positive. He holds an Associate’s degree in General Studies and a Bachelor’s in Aviation Management Technology from Eastern Michigan University, and became a pilot while attending Davis Aerospace Technical High School. Once a member of New Era Detroit in 2015, Sam now serves as a galvanizer for The Peoples Action.' },
-  { name: 'Aayanna Divign', role: 'Co-founder', chapter: 'houston', order: 1, photoUrl: '/assets/img/team-aayanna-divign-800.jpg', bio: '' },
-  { name: 'Joi', role: 'TPA Houston', chapter: 'houston', order: 2, photoUrl: '/assets/img/team-joi-800.jpg', bio: '' },
+  {
+    "name": "Negus Vu",
+    "role": "Executive Director",
+    "chapter": "detroit",
+    "order": 1,
+    "photoUrl": "/assets/img/team-negus-vu-800.jpg",
+    "bio": "Negus Vu, founder and president of Detroit Peoples Community, was once a high-school dropout. In his early twenties he suffered from the lack of job opportunities and exposure that led him down a narrow path. He now combats the same cultural deviance that plagued his development for years through community organizing centered on direct services and personal transformational leadership. Vu has a background in Biology from Wayne State University and owns and operates several small businesses."
+  },
+  {
+    "name": "Jacqueline Robinson",
+    "role": "Chief Operating Officer",
+    "chapter": "detroit",
+    "order": 2,
+    "photoUrl": "/assets/img/team-jacqueline-robinson-800.jpg",
+    "bio": "Jacqueline Robinson is a nonprofit executive, community advocate and public servant committed to advancing social and economic equity in historically underserved communities. As Chief Operating Officer of The Peoples Action (TPA), she oversees organizational operations, strategic planning, program development, grant administration and regulatory compliance.\n\nJacqueline has been instrumental in developing and implementing community-based initiatives addressing community violence, juvenile justice, housing instability, property tax foreclosure and barriers to accessing essential resources. Her work emphasizes sustainable solutions that address the systemic conditions contributing to poverty, violence and socioeconomic disparities.\n\nBeyond her leadership at TPA, Jacqueline serves as Vice Chair of the City of Detroit’s Property Tax Board of Review, representing District 1, and is a Michigan Certified Assessing Officer. Her experience in municipal government, nonprofit administration and community advocacy gives her a unique perspective on the intersection of public policy, institutional accountability and community needs.\n\nJacqueline earned her Bachelor of Social Work from Grand Valley State University, with a minor in Sociology. She brings a multidisciplinary approach to leadership, combining social work principles, data-driven decision-making, strategic resource management and organizational development.\n\nAt the core of her work is a commitment to challenging systemic inequities, strengthening community-based institutions, and ensuring that historically oppressed populations have access to the resources, opportunities and representation necessary to thrive."
+  },
+  {
+    "name": "Arlisa Robinson, LMSW-C",
+    "role": "Clinical Case Manager",
+    "chapter": "detroit",
+    "order": 3,
+    "photoUrl": "",
+    "bio": "Arlisa Robinson is a fully licensed clinical social worker with diverse experience across the juvenile justice system, outpatient therapy and case management. She earned her Bachelor of Arts in Psychology from the University of Michigan–Dearborn in 2018 and her Master of Social Work from Columbia University in 2023.\n\nThroughout her career, Arlisa has demonstrated a strong commitment to supporting individuals and communities through compassionate, client-centered services. Her professional experience has allowed her to work with diverse populations, address complex needs, and connect individuals with resources that promote stability, growth and overall well-being.\n\nArlisa serves as the Clinical Case Manager for The Peoples Action (TPA), where she continues to use her clinical expertise and passion for advocacy to support individuals and strengthen the communities she serves."
+  },
+  {
+    "name": "Alexis Bruce",
+    "role": "Program Manager",
+    "chapter": "detroit",
+    "order": 4,
+    "photoUrl": "",
+    "bio": "Alexis serves as Program Manager at The Peoples Action, bringing over 10 years of experience working alongside Detroit communities through education, nonprofit leadership and community engagement. A graduate of the University of Michigan–Dearborn, where she studied Urban Planning and African and African American Studies, she has dedicated her career to advancing opportunities and creating meaningful change for historically marginalized communities.\n\nThroughout her career, she has remained committed to restorative practices, community empowerment, and building relationships that foster equity, healing and lasting impact. Her work is grounded in the belief that meaningful change happens when communities are supported, heard and empowered to shape their own futures."
+  },
+  {
+    "name": "Domonique Allen",
+    "role": "CVI Outreach Worker",
+    "chapter": "detroit",
+    "order": 5,
+    "photoUrl": "",
+    "bio": "As a community activist and youth behavior specialist, Domonique is dedicated to reforming the very circumstances that once ensnared him. His experiences have shaped him into a visionary leader who advocates for gun violence prevention and youth empowerment in Detroit. He understands the weight of loss, having lost many friends to gun violence, and is committed to using his voice to inspire change and provide guidance to the younger generation."
+  },
+  {
+    "name": "Shayla Howard",
+    "role": "CVI Outreach Worker",
+    "chapter": "detroit",
+    "order": 6,
+    "photoUrl": "",
+    "bio": "Shayla Howard is an Outreach Worker with TPA, bringing both professional and lived experience to her work. Growing up in one of the city’s most violence-impacted neighborhoods and losing her older sister to gun violence have shaped her passion for making a difference. With a background in social services and working with at-risk youth, Shayla is committed to mentoring, empowering young people, and helping build safer, stronger communities."
+  },
+  {
+    "name": "Jordan McCrimmons",
+    "role": "CVI Street Outreach Worker",
+    "chapter": "detroit",
+    "order": 7,
+    "photoUrl": "",
+    "bio": "“Driven by a passion for serving others, I believe that real change starts with building trust, being present, and giving the next generation the guidance and support they need to succeed. My mission is simple: make an impact, change lives, and help build a stronger community.”"
+  },
+  {
+    "name": "Kurteiz Thompson",
+    "role": "CVI Street Outreach Worker",
+    "chapter": "detroit",
+    "order": 8,
+    "photoUrl": "",
+    "bio": "Kurteiz is a community leader dedicated to public safety, youth mentorship and violence prevention. A published author and Detroit native, he uses his lived experience to inspire change. After turning his life around from involvement in a major Detroit racketeering case as a former gang leader, he now serves with The Peoples Action as a Street Outreach Worker, helping youth move toward growth, accountability and long-term success."
+  },
+  {
+    "name": "Diamante Baldwin",
+    "role": "CVI Outreach Worker",
+    "chapter": "detroit",
+    "order": 9,
+    "photoUrl": "",
+    "bio": "Diamante Baldwin is a dedicated Community Outreach Worker with a passion for serving others, uplifting communities and creating positive change. He is committed to building meaningful relationships, mentoring individuals, and connecting community members with resources and opportunities that encourage personal growth and success. Through his work in community violence intervention, Diamante strives to be a positive influence, advocate for change, and help build safer, stronger communities."
+  }
 ];
 
 function renderTeam() {

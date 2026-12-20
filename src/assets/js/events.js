@@ -20,6 +20,7 @@ const tzAbbr = (d) => fmt.tz.formatToParts(d).find((p) => p.type === 'timeZoneNa
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 export function timeRange(e) {
+  if (e.timeNote) return e.timeNote;
   if (e.allDay) return 'All day';
   const s = fmt.time.format(e.start);
   if (!e.end) return `${s} ${tzAbbr(e.start)}`;
@@ -39,7 +40,7 @@ function itemHTML(e) {
   return `<li class="event-item">
     <div class="date-sign" aria-hidden="true"><span class="m">${fmt.month.format(e.start)}</span><span class="d">${fmt.day.format(e.start)}</span><span class="w">${fmt.wday.format(e.start)}</span></div>
     <div>
-      <div class="event-cat"><span class="tag tag--outline">${esc(categoryLabel(e.category))}${e.chapter === 'houston' ? ' · Houston' : ''}</span></div>
+      <div class="event-cat"><span class="tag tag--outline">${esc(categoryLabel(e.category))}${e.chapter === 'houston' ? ' · Houston' : ''}</span>${e.recurring ? '<span class="kicker muted">Weekly</span>' : ''}</div>
       <h3>${esc(e.title)}</h3>
       <p class="visually-hidden">${fmt.long.format(e.start)}</p>
       <div class="event-meta"><span>${icon.clock}${esc(timeRange(e))}</span>${e.location ? `<span>${icon.pin}${esc(e.location)}</span>` : ''}</div>
@@ -52,8 +53,8 @@ function emptyHTML(context) {
   return `<div class="empty-state">
     <span class="tag">Check back soon</span>
     <h3>No events scheduled${context ? ' ' + esc(context) : ''} right now</h3>
-    <p>New Adopt The Block days, community meetings and workshops are posted here as soon as they are scheduled.</p>
-    <a class="btn btn--sm" href="${url('/contact-us/?topic=volunteer#contact-form')}">Join the volunteer list</a>
+    <p>Adopt The Block days, tournaments and community events are posted here as soon as they are scheduled.</p>
+    <a class="btn btn--sm" href="${url('/get-involved/#volunteer')}">Join the volunteer list</a>
   </div>`;
 }
 
@@ -126,6 +127,8 @@ function renderLists(events) {
     let list = upcoming(events);
     if (cat) list = list.filter((e) => cat.split(',').includes(e.category));
     if (chapter) list = list.filter((e) => e.chapter === chapter);
+    if ('skipRecurring' in host.dataset) list = list.filter((e) => !e.recurring);
+    if ('nextOfEach' in host.dataset) { const seen = new Set(); list = list.filter((e) => !e.series || (!seen.has(e.series) && seen.add(e.series))); }
     list = list.slice(0, Number(host.dataset.limit || 50));
     host.innerHTML = list.length ? `<ul class="event-list">${list.map(itemHTML).join('')}</ul>` : emptyHTML(host.dataset.emptyContext || '');
   }
@@ -173,7 +176,7 @@ function initCalendarControls() {
   const root = $('[data-calendar]');
   if (!root) return;
   const filters = $('[data-cal-filters]', root);
-  filters.innerHTML = [{ id: 'all', label: 'All events' }, ...CATEGORIES, { id: 'houston', label: 'Houston' }]
+  filters.innerHTML = [{ id: 'all', label: 'All events' }, ...CATEGORIES]
     .map((c) => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="${c.id === 'all'}">${esc(c.label)}</button>`).join('');
   filters.addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]'); if (!b) return;

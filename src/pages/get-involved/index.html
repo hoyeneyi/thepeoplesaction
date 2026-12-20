@@ -1,0 +1,128 @@
+<!--page title="Get involved — The Peoples Action" description="Volunteer with The Peoples Action, drop in on Tuesday in the Community, make a CVI referral or donate. See the live calendar." body="page-involved" nav="involved" -->
+{{> head}}
+{{> header}}
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Get involved</li></ol></nav>
+        <h1>Get <span class="gold-text">involved</span></h1>
+        <p class="lead" data-cms="involved.lead">Volunteer on a block day, cheer at a tournament, drop in on a Tuesday, or support the work. There’s a place for you at TPA.</p>
+        <div class="btn-row" style="margin-top:2rem"><a class="btn btn--gold" href="#volunteer">Volunteer interest form</a><a class="btn btn--ghost" href="#calendar">Live calendar</a></div>
+      </div>
+      <figure class="page-head-photo">
+        {{img src="atb-resource-table" alt="TPA volunteers in green shirts staff a resource table as a neighbor signs up." sizes="(max-width: 860px) 100vw, 40vw" eager pos="45% 50%"}}
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ways-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="tag">Ways in</span><h2 id="ways-title" style="margin-top:1rem">Pick your way in</h2></div>
+        <p class="lead muted">Whatever you have — time, a referral, a donation — it moves the work forward.</p>
+      </div>
+      <ol class="index-list">
+        <li><h3>Volunteer</h3><p>Help at Adopt The Block days, CVI Athletics tournaments and community events. <a href="#volunteer">Fill out the interest form</a></p></li>
+        <li><h3>Drop in on a Tuesday</h3><p>Tuesday in the Community is open to everyone — gaming, homework help, mentoring, food and drinks. <a href="/programs/#community">What to expect</a></p></li>
+        <li><h3>Make a referral</h3><p>Know a young person in our zone who could benefit from the CVI Fellowship? <a href="/contact-us/?topic=cvi-referral#contact-form">Start a referral</a></p></li>
+        <li><h3>Partner or donate</h3><p>Schools, businesses and supporters help us reach more young people. <a href="/donate/">Donate</a> or <a href="/contact-us/?topic=partnership#contact-form">partner with us</a></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-paper2" id="volunteer" aria-labelledby="vol-title">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="tag">Volunteer interest form</span>
+        <h2 id="vol-title">Raise your hand</h2>
+        <p class="lead">This short form is the first step. Our team will follow up with the full volunteer application — the Volunteer Agreement &amp; Release Packet.</p>
+        <div class="form-steps" aria-label="How volunteering works">
+          <span><b>1</b>Interest form</span><span class="dim"><b>2</b>Volunteer application</span><span class="dim"><b>3</b>Get scheduled</span>
+        </div>
+        <figure class="photo photo--offset">
+          {{img src="atb-serve" alt="A volunteer in a green shirt reading “We are here to volunteer and serve you” at an outdoor event." sizes="(max-width: 860px) 100vw, 40vw" pos="50% 35%"}}
+          <figcaption>Adopt The Block volunteer</figcaption>
+        </figure>
+      </div>
+      <form class="form callout" data-contact-form data-ok-message="&lt;strong&gt;Thank you for raising your hand!&lt;/strong&gt; Someone from TPA will reach out with the volunteer application." novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="cf-name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="cf-name" name="name" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err">
+            <p class="field-error" id="cf-name-err" hidden>Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="cf-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-err">
+            <p class="field-error" id="cf-email-err" hidden>Please enter a valid email address.</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="cf-phone">Phone <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label>
+            <input class="input" id="cf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="cf-topic">I’d like to help with</label>
+            <select class="select" id="cf-topic" name="topic">
+              <option value="volunteer">Wherever I’m needed</option>
+              <option value="volunteer-atb">Adopt The Block</option>
+              <option value="volunteer-athletics">CVI Athletics</option>
+              <option value="volunteer-community">Tuesday in the Community</option>
+              <option value="volunteer-events">Community events</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="cf-age">Age <span class="req" aria-hidden="true">*</span></label>
+            <select class="select" id="cf-age" data-extra="Age" required aria-describedby="cf-age-err cf-age-hint">
+              <option value="">Choose one</option>
+              <option value="18+">18 or older</option>
+              <option value="under-18">Under 18</option>
+            </select>
+            <p class="hint" id="cf-age-hint">Under 18? We’ll ask a parent or guardian to complete the application with you.</p>
+            <p class="field-error" id="cf-age-err" hidden>Please choose an age range.</p>
+          </div>
+          <div class="field">
+            <label for="cf-avail">When are you available? <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label>
+            <input class="input" id="cf-avail" data-extra="Availability" maxlength="200" placeholder="e.g. Saturdays, weekday evenings">
+          </div>
+        </div>
+        <div class="field">
+          <label for="cf-message">Anything else? <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label>
+          <textarea class="textarea" id="cf-message" name="message" maxlength="3500" style="min-height:110px" aria-describedby="cf-message-err"></textarea>
+          <p class="field-error" id="cf-message-err" hidden>Please add a short message.</p>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="hint" style="margin:0"><span class="req" aria-hidden="true">*</span> Required. We use your details only to follow up about volunteering.</p>
+        <div><button class="btn btn--gold" type="submit">Send my interest</button></div>
+        <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section on-ink" aria-labelledby="week-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="tag">Every week</span><h2 id="week-title" style="margin-top:1rem">Weekly schedule</h2></div>
+        <p class="lead">Tuesday in the Community needs no sign-up. CVI Fellowship classes are for referred participants who live in our zone.</p>
+      </div>
+      {{> week}}
+    </div>
+  </section>
+
+  <section class="section" id="calendar" data-calendar aria-labelledby="cal-heading">
+    <div class="wrap">
+      <div class="events-head">
+        <div><span class="tag">Live calendar</span><h2 id="cal-heading" style="margin-top:1rem">What’s happening</h2></div>
+        <a class="link-arrow" href="/events/">Open the full calendar <span aria-hidden="true">→</span></a>
+      </div>
+      {{> calendar}}
+    </div>
+  </section>
+</main>
+<script type="module" src="/assets/js/contact.js"></script>
+<script type="module" src="/assets/js/events.js"></script>
+{{> footer}}

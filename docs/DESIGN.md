@@ -62,3 +62,14 @@ Semantic landmarks, one `<h1>` per page, skip link, visible gold+ink focus ring,
 
 ## Photography rules
 Only TPA's own photos from the previous site are used. Captions describe what is visible and never add names, dates or claims that aren't verified. People are named only where the old site named them (team portraits). Where a photo is missing, the layout uses type instead of filler imagery.
+
+## v2.1 additions (Dec 2026 content update)
+- **Program tiles** (`.prog-grid`) — four framed photo tiles with a block-club season sign; hard gold offset on hover.
+- **Season chart** (`partials/season.html`) — a 12-month strip with gold bars showing when each program runs (Mentoring wraps Sep → Jun).
+- **Weekly rhythm** (`partials/week.html`) — Mon–Fri columns with gold "sign" slots; stacks into rows on mobile.
+- **Program facts** (`.pfacts`) — Who / Schedule / Season / Support strip on each program page.
+- **Gallery + lightbox** — masonry columns (2, or 3 when 6+ photos), keyboard-operable `<dialog>` viewer (← → Esc).
+- **Staff monograms** — gold initials on navy with the seal's triangle, used until a portrait is supplied.
+- **Values** — the seal's six words set large beside the seal itself.
+- **Social band** and **full-bleed photo band** (`.bleed`).
+Photos are TPA's own, supplied in the Dec 2026 outline doc; dark letterbox borders were trimmed.

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "cvi-fellowship",
+    "title": "CVI Fellowship Classes",
+    "category": "cvi",
+    "weekdays": [
+      1,
+      3,
+      5
+    ],
+    "startTime": "16:00",
+    "endTime": "20:00",
+    "description": "Fellowship classes for participants in TPA's Community Violence Intervention program.\n\nParticipants must be referred to the program and live within our zone. An intake and assessment form is required. Participants receive a monthly stipend.\n\nHoliday schedules may differ.",
+    "link": "/contact-us/?topic=cvi-referral#contact-form",
+    "linkLabel": "Ask about a referral",
+    "skipDates": []
+  },
+  {
+    "id": "tuesday-in-the-community",
+    "title": "Tuesday in the Community",
+    "category": "community",
+    "weekdays": [
+      2
+    ],
+    "allDay": true,
+    "timeNote": "Every Tuesday · drop in",
+    "description": "Everyone in the community is welcome to drop by. There's a gaming station, a homework station, a community enrichment activity, 1:1 mentoring, and food and drinks.\n\nNo sign-up required — just drop in.\n\nHoliday schedules may differ.",
+    "skipDates": []
+  }
+]

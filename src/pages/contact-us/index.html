@@ -1,31 +1,31 @@
-<!--page title="Get involved & contact — The Peoples Action" description="Volunteer with The Peoples Action, organize a block club, register for property tax help, or send us a message." body="page-contact" nav="contact" -->
+<!--page title="Contact — The Peoples Action" description="Contact The Peoples Action in Detroit: CVI referrals, school mentoring partnerships, Adopt The Block, volunteering, partnerships and media." body="page-contact" nav="contact" -->
 {{> head}}
 {{> header}}
 <main id="main">
   <section class="page-head">
     <div class="wrap">
       <div>
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Get involved</li></ol></nav>
-        <h1>Get <span class="gold-text">involved</span></h1>
-        <p class="lead" data-cms="contact.lead">Volunteer, organize your block, ask for help, or just say hello. A real person from TPA reads every message.</p>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol></nav>
+        <h1>Contact <span class="gold-text">us</span></h1>
+        <p class="lead" data-cms="contact.lead">Referrals, school partnerships, questions or just saying hello — a real person from TPA reads every message.</p>
       </div>
       <figure class="page-head-photo">
-        {{img src="volunteer-atb-shirt" alt="A smiling volunteer in glasses and an Adopt The Block shirt stands in a park." sizes="(max-width: 860px) 100vw, 40vw" eager pos="50% 30%"}}
+        {{img src="eng-night-1" alt="TPA staff in black hoodies stand together on a busy downtown Detroit plaza at night." sizes="(max-width: 860px) 100vw, 40vw" eager pos="50% 55%"}}
       </figure>
     </div>
   </section>
 
-  <section class="section" id="volunteer" aria-labelledby="vol-title">
+  <section class="section" aria-labelledby="reasons-title">
     <div class="wrap">
       <div class="section-head">
-        <div><span class="tag">Wanna volunteer with TPA?</span><h2 id="vol-title" style="margin-top:1rem">Pick your way in</h2></div>
-        <p class="lead muted">Choose what fits — the form below will be set up for you.</p>
+        <div><span class="tag">How can we help?</span><h2 id="reasons-title" style="margin-top:1rem">Choose a topic</h2></div>
+        <p class="lead muted">Pick the closest match and the form below will be set up for you.</p>
       </div>
       <ol class="index-list">
-        <li><h3>Adopt The Block</h3><p>Clean-ups, landscaping, resource days and recreational activities. <a href="?topic=volunteer#contact-form" data-topic="volunteer">Volunteer on a block</a></p></li>
-        <li><h3>Organize a block club</h3><p>Bring neighbors together on your street with TPA’s support. <a href="?topic=block-club#contact-form" data-topic="block-club">Start a block club</a></p></li>
-        <li><h3>The Peoples Army</h3><p>Self-defense trainings, violence prevention and search parties. <a href="?topic=army#contact-form" data-topic="army">Join the Army</a></p></li>
-        <li><h3>The Peoples Politics</h3><p>Canvassing and voter education. <a href="?topic=politics#contact-form" data-topic="politics">Canvass with us</a></p></li>
+        <li><h3>CVI referral</h3><p>Refer a young person who lives in <a href="/about/#zone">our zone</a> to the CVI Fellowship. <a href="?topic=cvi-referral#contact-form" data-topic="cvi-referral">Start a referral</a></p></li>
+        <li><h3>Schools</h3><p>Bring CVI in School Mentoring to students in grades 6–12. <a href="?topic=mentoring-school#contact-form" data-topic="mentoring-school">Ask about mentoring</a></p></li>
+        <li><h3>Your block</h3><p>Tell us about your street for Adopt The Block. <a href="?topic=adopt-the-block#contact-form" data-topic="adopt-the-block">Bring TPA to your block</a></p></li>
+        <li><h3>Partners &amp; media</h3><p>Partnerships, sponsorships, vendors and press. <a href="?topic=partnership#contact-form" data-topic="partnership">Get in touch</a></p></li>
       </ol>
     </div>
   </section>
@@ -35,7 +35,7 @@
       <div class="stack">
         <span class="tag">Contact us</span>
         <h2 id="form-title">Send a message</h2>
-        <p>Need help with a property tax exemption application? Want to bring a workshop to your community? Media or partnership question? Use the form and choose a topic.</p>
+        <p>Use the form and choose a topic. Want to volunteer? The <a href="/get-involved/#volunteer">volunteer interest form</a> is the fastest way in.</p>
         <div class="callout" style="box-shadow:6px 6px 0 var(--navy)">
           <h3>Other ways to reach us</h3>
           <p style="margin-bottom:.5rem">Email: <a href="mailto:info@thepeoplesaction.com">info@thepeoplesaction.com</a></p>
@@ -64,23 +64,22 @@
             <label for="cf-topic">Topic</label>
             <select class="select" id="cf-topic" name="topic">
               <option value="general">General question</option>
-              <option value="volunteer">Volunteer — Adopt The Block</option>
-              <option value="block-club">Organize a block club</option>
-              <option value="property-tax">Property tax foreclosure help</option>
-              <option value="entrepreneur">Entrepreneur workshop</option>
-              <option value="resources">Community resources</option>
-              <option value="army">The Peoples Army</option>
-              <option value="politics">The Peoples Politics / canvassing</option>
-              <option value="houston">TPA Houston</option>
+              <option value="cvi-referral">CVI referral or zone question</option>
+              <option value="mentoring-school">School mentoring partnership</option>
+              <option value="athletics">CVI Athletics</option>
+              <option value="adopt-the-block">Adopt The Block</option>
+              <option value="community">Tuesday in the Community</option>
+              <option value="volunteer">Volunteering</option>
+              <option value="partnership">Partnership or sponsorship</option>
               <option value="donation">Donations</option>
-              <option value="media">Media or partnership</option>
+              <option value="media">Media</option>
             </select>
           </div>
         </div>
         <div class="field">
           <label for="cf-message">Message <span class="req" aria-hidden="true">*</span></label>
           <textarea class="textarea" id="cf-message" name="message" required maxlength="4000" aria-describedby="cf-message-err cf-message-hint"></textarea>
-          <p class="hint" id="cf-message-hint">For property tax help, include your neighborhood or ZIP code and the best time to call.</p>
+          <p class="hint" id="cf-message-hint">For a referral or zone question, include the street and cross street, and the best time to call.</p>
           <p class="field-error" id="cf-message-err" hidden>Please add a short message.</p>
         </div>
         <div class="hp" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" tabindex="-1" autocomplete="off"></div>

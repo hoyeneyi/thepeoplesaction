@@ -19,6 +19,7 @@ const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const withBase = (html) => !BASE ? html : html
   .replace(/<html lang="en"/, `<html lang="en" data-base="${BASE}"`)
   .replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`)
+  .replace(/(content="0; url=)\/(?!\/)/g, `$1${BASE}/`)
   .replace(/(srcset="[^"]*)/g, (m) => m.replace(/(^srcset="|,\s*)\/assets\//g, `$1${BASE}/assets/`));
 
 function walk(dir) {
@@ -68,6 +69,16 @@ function picture(attrStr, rel) {
   return `<picture><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/assets/img/${a.src}-${largest}.jpg" srcset="${set('jpg')}" sizes="${sizes}" alt="${alt}" loading="${loading}" decoding="async"${style}></picture>`;
 }
 
+// {{gal src="cvi-group" alt="..." cls="w"}} -> gallery tile linking to the largest JPEG (opens in the lightbox)
+function galleryTile(attrStr, rel) {
+  const a = {};
+  for (const m of attrStr.matchAll(/(\w+)(?:="([^"]*)")?/g)) a[m[1]] = m[2] ?? true;
+  const widths = imgFiles.map((f) => f.match(new RegExp(`^${a.src}-(\\d+)\\.jpg$`))).filter(Boolean).map((m) => +m[1]).sort((x, y) => x - y);
+  if (!widths.length) throw new Error(`No image files for "${a.src}" (in ${rel})`);
+  const pic = picture(`src="${a.src}" alt="${a.alt}" sizes="${a.sizes || '(max-width: 760px) 50vw, 34vw'}"${a.pos ? ` pos="${a.pos}"` : ''}`, rel);
+  return `<a class="${a.cls || ''}" href="/assets/img/${a.src}-${widths[widths.length - 1]}.jpg" data-lightbox>${pic}<span class="visually-hidden"> (view larger)</span></a>`;
+}
+
 const pagesDir = join(SRC, 'pages');
 const sitemap = [];
 for (const file of walk(pagesDir).filter((f) => f.endsWith('.html'))) {
@@ -88,6 +99,7 @@ for (const file of walk(pagesDir).filter((f) => f.endsWith('.html'))) {
     if (!(n in partials)) throw new Error(`Unknown partial "${n}" in ${rel}`);
     return partials[n];
   });
+  html = html.replace(/\{\{gal\s+([\s\S]*?)\}\}/g, (_, attrs) => galleryTile(attrs, rel));
   html = html.replace(/\{\{img\s+([\s\S]*?)\}\}/g, (_, attrs) => picture(attrs, rel));
   html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : `{{${k}}}`));
   // current-page marker for nav

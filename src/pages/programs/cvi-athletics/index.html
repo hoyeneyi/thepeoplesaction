@@ -1,0 +1,90 @@
+<!--page title="CVI Athletics — The Peoples Action" description="CVI Athletics from The Peoples Action: football, basketball and volleyball tournaments that help Detroit youth build community relationships and stay active." body="page-program" nav="programs" -->
+{{> head}}
+{{> header}}
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/programs/">Programs</a></li><li aria-current="page">CVI Athletics</li></ol></nav>
+        <span class="tag" style="margin-bottom:1.25rem">April – November</span>
+        <h1>CVI <span class="gold-text">Athletics</span></h1>
+        <p class="lead" data-cms="athletics.lead">Football, basketball and now volleyball — tournaments that give our youth meaningful ways to build relationships and stay positively engaged.</p>
+        <div class="btn-row" style="margin-top:2rem"><a class="btn btn--gold" href="/get-involved/?topic=volunteer-athletics#volunteer">Volunteer at a tournament</a><a class="btn btn--ghost" href="/events/">Tournament calendar</a></div>
+      </div>
+      <figure class="page-head-photo">
+        {{img src="ath-team" alt="A youth team in red shirts gathers with coaches on a grass field." sizes="(max-width: 860px) 100vw, 40vw" eager pos="50% 40%"}}
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="intro">
+        <div class="stack">
+          <span class="tag">The program</span>
+          <h2 id="about-title">Game on —<br>for the community</h2>
+          <p class="lead">The CVI Athletics program offers football, basketball and now volleyball.</p>
+          <p>These sports tournaments are meant to be meaningful opportunities for our youth to build community relationships, stay positively engaged with the community around them, and learn the importance of staying active.</p>
+        </div>
+        <div class="stack"><div class="callout">
+            <h3>Three sports</h3>
+            <ul class="check-list">
+              <li>Football</li>
+              <li>Basketball</li>
+              <li>Volleyball <span class="tag" style="margin-left:.4rem">New</span></li>
+            </ul>
+          </div></div>
+      </div>
+      <dl class="pfacts" style="margin-top:var(--s-8)"><div><dt>Who it’s for</dt><dd>Detroit youth<small>Building community relationships through sport</small></dd></div><div><dt>Season</dt><dd>April – November<small>Tournaments posted on the live calendar</small></dd></div><div><dt>Sports</dt><dd>Football · Basketball · Volleyball<small>Volleyball is new</small></dd></div><div><dt>Why</dt><dd>Stay active &amp; engaged<small>Positive engagement with the community</small></dd></div></dl>
+    </div>
+  </section>
+
+  <section class="section on-paper2" aria-labelledby="photos-title">
+    <div class="wrap">
+      <div class="events-head">
+        <div><span class="tag">Photos</span><h2 id="photos-title" style="margin-top:1rem">On the court &amp; field</h2></div>
+        <p class="muted" style="margin:0">Select a photo to see it larger.</p>
+      </div>
+      <div class="gallery">
+        {{gal src="ath-collage" alt="Collage of a summer basketball tournament: players driving to the hoop and crowds courtside." cls="t"}}
+        {{gal src="ath-field" alt="Youth players and TPA staff crowd together on a football field after a game." cls="w"}}
+        {{gal src="ath-tent" alt="A TPA tent beside an outdoor basketball court in a Detroit park." cls="s"}}
+        {{gal src="ath-team" alt="A youth team in red shirts gathers with coaches on a grass field." cls="s"}}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ev-title">
+    <div class="wrap">
+      <div class="events-head">
+        <div><span class="tag">Live calendar</span><h2 id="ev-title" style="margin-top:1rem">Upcoming tournaments</h2></div>
+        <a class="link-arrow" href="/events/">Full calendar <span aria-hidden="true">→</span></a>
+      </div>
+      <div data-events="upcoming" data-category="athletics" data-limit="4" data-empty-context="for CVI Athletics" aria-live="polite"><p class="muted">Loading events…</p></div>
+    </div>
+  </section>
+
+  <section class="paths" aria-label="CVI Athletics — take part">
+    <div class="path">
+      <span class="tag tag--ink">Families</span>
+      <h2>Get your player involved</h2>
+      <p style="max-width:40ch">Ask about upcoming tournaments and how young people can take part.</p>
+      <a class="btn" href="/contact-us/?topic=athletics#contact-form">Ask about tournaments</a>
+    </div>
+    <div class="path">
+      <span class="tag">Volunteers &amp; sponsors</span>
+      <h2>Back the team</h2>
+      <p style="max-width:40ch">Volunteers and sponsors help make every tournament happen.</p>
+      <a class="btn btn--gold" href="/get-involved/?topic=volunteer-athletics#volunteer">Volunteer</a>
+    </div>
+  </section>
+
+  <section class="section--tight section" aria-label="Next program">
+    <div class="wrap next-prog">
+      <span class="kicker muted">Next program</span>
+      <a href="/programs/cvi-mentoring/"><span class="kicker muted">September – June</span><strong>CVI in School Mentoring <span aria-hidden="true">→</span></strong></a>
+    </div>
+  </section>
+</main>
+<script type="module" src="/assets/js/events.js"></script>
+{{> footer}}

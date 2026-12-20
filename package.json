@@ -16,7 +16,8 @@
     "@fontsource-variable/archivo": "^5.0.20",
     "@fontsource/public-sans": "^5.0.18",
     "@fontsource/source-serif-4": "^5.0.19",
-    "axe-core": "^4.9.1"
+    "axe-core": "^4.9.1",
+    "playwright": "^1.66.1"
   },
   "private": true,
   "type": "module"

@@ -1,11 +1,11 @@
-// Event categories map to TPA's existing programs. Used by the calendar and the admin portal.
+// Event categories map to TPA's programs. Used by the calendar and the admin portal.
 export const CATEGORIES = [
+  { id: 'cvi', label: 'CVI Fellowship' },
+  { id: 'community', label: 'Tuesday in the Community' },
   { id: 'adopt-the-block', label: 'Adopt The Block' },
+  { id: 'athletics', label: 'CVI Athletics' },
+  { id: 'mentoring', label: 'CVI in School Mentoring' },
   { id: 'meeting', label: 'Community Meeting' },
-  { id: 'economy', label: 'Peoples Economy' },
-  { id: 'community', label: 'Detroit Peoples Community' },
-  { id: 'army', label: 'Peoples Army' },
-  { id: 'politics', label: 'Peoples Politics' },
 ];
 export const CHAPTERS = [
   { id: 'detroit', label: 'Detroit' },

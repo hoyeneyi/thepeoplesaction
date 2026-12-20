@@ -1,31 +1,34 @@
-# HANDOFF — The Peoples Action website redesign
+# HANDOFF — The Peoples Action website
 
-_Last updated: 2026-11-06 · branch `redesign` (not merged, not deployed)_
+_Last updated: 2026-12-20 · branch `main` (deploys to GitHub Pages preview)_
 
 ## State
-- All public pages rebuilt from the old Wix site's content and photos: Home, About (new, from the old home page's "Who is TPA" + team), Adopt The Block (new dedicated page from existing ATB copy), The Peoples Economy, Detroit Peoples Community, The Peoples Army, The Peoples Politics, Houston, Events (new live calendar), Get Involved/Contact, Donate (new page; same PayPal recipient), Groups, 404.
-- Staff portal at `/admin/`: events, page text + announcement banner, team, inbox, admins. Works against Firebase once configured; verified end-to-end against `tests/mock-firebase`.
-- `npm test`: 615 checks, 0 failures (pages × 5 widths, axe WCAG 2.1 AA, links, nav, forms, PayPal post, calendar, admin flow, reduced motion).
+Site rebuilt around TPA's December 2026 "Website Outline" doc (content + 27 photos + new seal artwork supplied by TPA).
 
-## Not done / needs a human
-1. **Connect Firebase** (docs/ADMIN-GUIDE.md). Decide who owns the Firebase project — ideally an org-owned Google account, not a personal one.
-2. **Firestore rules were not run in the Firebase emulator** (the build sandbox couldn't download it). Run `firebase emulators:start` and try: anonymous create of a valid/invalid message, anonymous read of drafts, non-admin writes. Expected results are in the rules comments.
-3. **Impact report PDFs are still on Wix.** Download both and move into `src/assets/docs/` before cancelling Wix.
-4. **Photos** were taken from the Wix CDN (hero 1600px, others 800px). Ask TPA for originals and newer photos — most appear to be from earlier years.
-5. **Email**: PayPal and the contact fallback use `info@thepeoplesaction.com` (.com, from the old PayPal button) while the website is .org. Confirm that inbox is monitored.
-6. **Domain switch**: only after TPA approves; DNS `www` CNAME → GitHub Pages; add domain to Firebase Auth authorized domains.
+- **Pages:** Home · About (mission, values from the seal, Know Our Zone, Meet the Staff) · Programs hub · Community Violence Intervention (`/programs/cvi/`) · Adopt The Block · CVI Athletics (`/programs/cvi-athletics/`) · CVI in School Mentoring (`/programs/cvi-mentoring/`) · Get Involved (volunteer interest form + live calendar) · Calendar (`/events/`) · Contact · Donate · 404.
+- **Retired Wix-era pages** (`/peopleseconomy/`, `/detroitpeoplescommunity/`, `/peoplesarmy/`, `/peoplespolitics/`, `/houston/`, `/groups/`) are no longer in the outline. Their URLs still work: each is a noindex page that redirects to the closest new page.
+- **Weekly schedule** lives in `src/assets/data/recurring.json` (CVI Fellowship Mon/Wed/Fri 4–8 pm; Tuesday in the Community, drop-in). It is expanded into dated occurrences on every calendar, with or without Firebase. Add holiday closures to `skipDates` (`"YYYY-MM-DD"`).
+- **Event categories** (calendar filters + admin): CVI Fellowship, Tuesday in the Community, Adopt The Block, CVI Athletics, CVI in School Mentoring, Community Meeting.
+- **Volunteer interest form** (`/get-involved/#volunteer`) saves to the same Firestore `messages` inbox as the contact form (age range and availability are folded into the message text, so the Firestore rules are unchanged). Without Firebase it falls back to a pre-filled email to info@thepeoplesaction.com.
+- **Staff**: 9 people from TPA's doc. Only Negus Vu and Jacqueline Robinson have portraits; the others show a gold-initials monogram until headshots arrive. Admin "Import team" seeds the same 9.
+- Photo galleries open in a keyboard-accessible lightbox.
+- `npm test`: Playwright + axe across 11 pages × 5 widths, redirects, forms, lightbox, calendar, admin flow. In sandboxes without Playwright's own browser, run with `CHROME_PATH=/path/to/chrome npm test`.
 
-## Content to confirm with TPA (kept as-is from the old site, not invented)
-- The Peoples Politics page describes a PAC, a yearly slate, and canvassing for endorsed candidates on a 501(c)(3) site. Recommend TPA confirm with their counsel how they want this presented.
-- Houston chapter: still active? Joi's title (old site gave none — shown as "TPA Houston").
-- "1,000+ network" (Entrepreneur Workshop), "30+ families" (2017), "10+ start-ups" (2018), Proposal A 2016 — all TPA's own figures, labelled as such.
-- The old home page had a fourth, unnamed team photo; it's used unnamed as a volunteer photo on Get Involved.
-- No street address is published: public directories list different addresses (Roselawn St, Piedmont St). Add one only once TPA confirms.
+## Needs TPA's input (placeholders or unverified)
+1. **Vision statement** — TPA asked for a Vision section but didn't supply one. A draft is on /about/ (editable field `about.vision`): "We see a Detroit where young people are empowered…". Confirm or replace.
+2. **Zone map** — the doc says "map below" but no map was attached. /about/#zone shows a "being finalized" panel (editable `about.zone.map`).
+3. **Negus Vu** — the doc gives only "Executive Director"; the bio shown is the old website's. Confirm or send a new one.
+4. **Name spellings** — doc has "Domonique" (heading) vs "Dominique" (bio) and "Dimaonte" (heading) vs "Diamante" (bio). Site uses **Domonique Allen** and **Diamante Baldwin**.
+5. **Headshots** for the other 7 staff.
+6. **Adopt The Block dates** — doc says dates exist but none were sent. Add them as events in the admin portal (category Adopt The Block).
+7. **Holiday closures** for the weekly schedule (CVI Fellowship currently shows on Dec 25 / Jan 1).
+8. **Photo permissions** — several photos show minors; TPA was asked to confirm permission and hasn't answered yet.
+9. **Volunteer Agreement & Release Packet** — not supplied; the interest form tells volunteers TPA will send it.
+10. **Home video** — doc mentions "maybe a video"; none supplied. YouTube is linked in the social band.
+11. **Impact report PDFs** — the old Wix links now 404, so they were removed. Send the PDFs if they should be republished.
+12. **Domain** — doc says the domain is **thepeoplesaction.com** (bought through Wix; email on Google Workspace). `SITE_URL` in `scripts/build.mjs` and the canonical tags still say thepeoplesaction.org — confirm which domain the site will live on before go-live.
 
-## Dropped from Wix (intentionally)
-Facebook "Like" widget, Wix visitor-analytics/StatCounter widgets, the stale "Dec 29 Entrepreneur Workshop" event widget, background videos on division pages (Wix-hosted; no source files), the empty Wix Groups feed (replaced by a simple Groups page at the same URL).
-
-## Next sensible steps
-- Firebase App Check + reCAPTCHA v3 on the contact form if spam appears (honeypot only today).
-- Privacy-friendly analytics (e.g. GoatCounter) if TPA wants visit numbers.
-- A short "In the news" list fed from the admin portal.
+## Still open from the first build
+- Connect Firebase (docs/ADMIN-GUIDE.md); org-owned Google account.
+- Run Firestore rules in the emulator.
+- Domain switch only after TPA approves. Do **not** cancel Wix before the domain is moved (it holds the domain; cancelling first could break email).

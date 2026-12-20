@@ -23,6 +23,16 @@ document.addEventListener('click', (e) => {
   form.querySelector('#cf-name').focus({ preventScroll: true });
 });
 
+// Extra fields (e.g. on the volunteer interest form) are folded into the message text,
+// so the Firestore "messages" schema stays the same for every form.
+function composeMessage() {
+  const extras = [...form.querySelectorAll('[data-extra]')]
+    .map((el) => [el.dataset.extra, el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent : el.value.trim()])
+    .filter(([, v]) => v);
+  const msg = form.message.value.trim();
+  return [...extras.map(([k, v]) => `${k}: ${v}`), ...(msg ? [extras.length ? '\n' + msg : msg] : [])].join('\n').slice(0, 4000);
+}
+
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
 function validate() {
@@ -30,10 +40,12 @@ function validate() {
     ['cf-name', (v) => v.trim().length > 0],
     ['cf-email', (v) => emailOk(v.trim())],
     ['cf-message', (v) => v.trim().length > 0],
+    ...[...form.querySelectorAll('[data-extra][required]')].map((el) => [el.id, (v) => v.trim().length > 0]),
   ];
   let first = null;
   for (const [id, ok] of checks) {
     const el = form.querySelector('#' + id);
+    if (!el || !el.required) continue;
     const valid = ok(el.value);
     el.setAttribute('aria-invalid', String(!valid));
     form.querySelector(`#${id}-err`).hidden = valid;
@@ -58,6 +70,8 @@ function mailtoFallback(d) {
 
 if (form) {
   preselectTopic();
+  const sb = form.querySelector('[type="submit"]');
+  sb.dataset.label = sb.textContent;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.querySelector('#cf-website').value) return; // honeypot: silently ignore bots
@@ -67,7 +81,7 @@ if (form) {
       email: form.email.value.trim(),
       phone: form.phone.value.trim(),
       topic: form.topic.value,
-      message: form.message.value.trim(),
+      message: composeMessage(),
       page: location.pathname,
     };
     const btn = form.querySelector('[type="submit"]');
@@ -77,13 +91,13 @@ if (form) {
       if (!isLive()) throw new Error('offline');
       await submitMessage(d);
       form.reset();
-      status('ok', '<strong>Thank you — your message was sent.</strong> Someone from TPA will get back to you.');
+      status('ok', form.dataset.okMessage || '<strong>Thank you — your message was sent.</strong> Someone from TPA will get back to you.');
     } catch {
       const href = mailtoFallback(d);
       status('err', `<strong>We couldn’t send this through the website.</strong> <a href="${href}">Open it in your email app</a> to send it to ${CONTACT_EMAIL} instead — your message is already filled in.`);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Send message';
+      btn.textContent = btn.dataset.label || 'Send message';
     }
   });
 }

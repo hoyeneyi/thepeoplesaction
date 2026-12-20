@@ -1,0 +1,16 @@
+      <div class="cal-toolbar">
+        <div class="cal-nav" data-cal-nav>
+          <button class="icon-btn" type="button" data-month="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button>
+          <h3 class="cal-title" data-cal-title aria-live="polite">&nbsp;</h3>
+          <button class="icon-btn" type="button" data-month="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button>
+          <button class="btn btn--sm btn--ghost" type="button" data-today>Today</button>
+        </div>
+        <div class="seg" role="group" aria-label="Calendar view">
+          <button type="button" data-view="month" aria-pressed="true">Month</button>
+          <button type="button" data-view="list" aria-pressed="false">Upcoming</button>
+        </div>
+      </div>
+      <div class="filters" data-cal-filters role="group" aria-label="Filter by program"></div>
+      <div class="cal-grid" data-cal-grid aria-hidden="true"></div>
+      <p class="kicker" style="margin:2.5rem 0 1rem" data-cal-count aria-live="polite"></p>
+      <div data-cal-agenda></div>
