@@ -405,6 +405,39 @@ section('Admin portal — static setup screen, then full flow against a mocked F
   await page.click('[data-event-list] [data-del-event]');
   await page.click('[data-confirm-ok]');
   await pub.locator('[data-cal-agenda] h3', { hasText: 'QA Block Day' }).waitFor({ state: 'detached', timeout: 4000 }).then(() => ok(true, ''), () => ok(false, 'Public calendar did not update live after delete'));
+  // directions: every portal tab has a "How this works" box, and closing one is remembered
+  ok((await page.locator('details.howto').count()) >= 5, 'Each portal tab has step-by-step directions');
+  ok(await page.locator('.welcome').isVisible(), 'Welcome panel explains that saves go live');
+
+  // photos: upload to a program gallery (resized in the browser), hide an original
+  await page.click('#tab-photos');
+  await page.selectOption('[data-photo-page]', '/programs/cvi/');
+  await page.setInputFiles('[data-photo-files]', join(root, 'tests/fixture-photo.jpg'));
+  await page.locator('[data-photo-queue] img').waitFor();
+  await page.click('[data-photo-save]');
+  ok(await page.locator('[data-q-alt="0"]').evaluate((e) => e === document.activeElement), 'Photo upload requires a description');
+  await page.fill('[data-q-alt="0"]', 'QA uploaded photo');
+  await page.click('[data-photo-save]');
+  await page.locator('[data-photo-list] img[src^="data:image/jpeg"]').waitFor();
+  const stored = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('__mockfs')).photos || {}).find((p) => p.src));
+  ok(stored && stored.src.length < 800000 && stored.page === '/programs/cvi/', `Uploaded photo is resized and stored for its page (${stored?.src.length} chars)`);
+  await page.click('[data-builtin="cvi-arena"]');
+  await page.locator('[data-builtin="cvi-arena"][data-on="1"]').waitFor();
+  await pub.goto(BASE + '/programs/cvi/');
+  await pub.locator('.gallery [data-upload] img[alt="QA uploaded photo"]').waitFor();
+  ok(await pub.locator('.gallery [data-photo="cvi-arena"]').isHidden(), 'Hidden original photo disappears from the public gallery');
+  ok((await pub.locator('.gallery [data-lightbox]').first().getAttribute('href')).startsWith('data:image/jpeg'), 'Uploaded photo appears first and opens in the lightbox');
+
+  // headshot: upload in the staff editor, shown on the About page
+  await page.click('#tab-team');
+  await page.locator('[data-team-list] [data-edit-person]').first().waitFor();
+  await page.locator('[data-team-list] [data-edit-person]').nth(2).click();
+  await page.setInputFiles('[data-person-file]', join(root, 'tests/fixture-headshot.jpg'));
+  await page.locator('[data-photo-preview] img').waitFor();
+  await page.click('#editor [type=submit]');
+  await pub.goto(BASE + '/about/');
+  await pub.locator('[data-team] .person img[src^="data:image/jpeg"]').waitFor();
+  ok(true, 'Uploaded headshot shows on the About page');
   ok(page.errors.length === 0 && pub.errors.length === 0, 'No errors in admin flow: ' + [...page.errors, ...pub.errors].join(' | '));
 
   // non-admin is denied

@@ -34,6 +34,25 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
+    // Gallery photos uploaded in the staff portal (resized JPEG data, under 1 MB per document),
+    // or a marker hiding one of the site's original photos on a page.
+    function validPhoto(d) {
+      return d.keys().hasOnly(['page','src','alt','order','builtin','hidden','createdAt','updatedAt'])
+        && str(d.page, 80)
+        && optStr(d, 'alt', 300) && optStr(d, 'builtin', 80)
+        && (!('src' in d) || (d.src is string && d.src.size() < 1000000
+                               && d.src.size() > 40
+                               && d.src[0:30].matches('data:image/(jpeg|png|webp);base64,.*')))
+        && (!('hidden' in d) || d.hidden is bool)
+        && (!('order' in d) || d.order is number);
+    }
+
+    match /photos/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validPhoto(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /events/{id} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update: if isAdmin() && validEvent(request.resource.data);

@@ -148,6 +148,23 @@ export async function loadTeam(chapter) {
   }
 }
 
+// ---------- Gallery photos uploaded in the staff portal ----------
+// photos/{id}: { page, src: data:image/… (uploaded), alt, order } or { page, builtin, hidden: true }
+export const isImageData = (v) => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+export async function loadPhotos(page) {
+  const o = override();
+  if (o?.photos) return o.photos.filter((p) => p.page === page);
+  const f = await firebase();
+  if (!f) return [];
+  try {
+    const { collection, getDocs, query, where } = f.fs;
+    const snap = await getDocs(query(collection(f.db, 'photos'), where('page', '==', page)));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch {
+    return [];
+  }
+}
+
 // ---------- Contact / volunteer messages ----------
 export async function submitMessage(data) {
   const f = await firebase();

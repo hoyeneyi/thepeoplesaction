@@ -1,7 +1,7 @@
 // Staff portal: events, page text + banner, team, inbox, admins.
 // Uses Firebase Auth (email/password) + Firestore. Access is enforced by
 // firebase/firestore.rules — this UI only hides what rules would refuse anyway.
-import { FIREBASE_CONFIG, FIREBASE_SDK, STORAGE_ENABLED } from './config.js';
+import { FIREBASE_CONFIG, FIREBASE_SDK } from './config.js';
 import { firebase, normalizeEvent } from './data.js';
 import { CATEGORIES, CHAPTERS, categoryLabel } from './categories.js';
 import { url } from './base.js';
@@ -12,12 +12,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const views = ['setup', 'login', 'denied', 'app'];
 const show = (v) => views.forEach((x) => { $(`[data-view="${x}"]`).hidden = x !== v; });
 
-function toast(msg) {
+function toast(msg, link) {
   const t = $('[data-toast]');
-  t.textContent = msg;
+  t.innerHTML = esc(msg) + (link ? ` <a href="${esc(url(link))}" target="_blank" rel="noopener">View on website<span class="visually-hidden"> (opens in a new tab)</span></a>` : '');
   t.hidden = false;
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => { t.hidden = true; }, 3500);
+  toast.t = setTimeout(() => { t.hidden = true; }, link ? 7000 : 3500);
 }
 
 function confirmDialog(text, okLabel = 'Delete') {
@@ -39,6 +39,51 @@ const timeVal = (d) => (d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '');
 const fmtWhen = (e) =>
   e.start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
   (e.allDay ? ' · All day' : ' · ' + e.start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+
+// ---------------- Images ----------------
+// Photos are resized in the browser and stored as JPEG data in Firestore (free Spark plan;
+// no Firebase Storage needed). A Firestore document holds up to 1 MB, so we stay well under.
+const isImageData = (v) => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v);
+async function decodeImage(file) {
+  if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) throw new Error('Choose a JPG, PNG or WebP photo.');
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* fall back below */ }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('That file couldn’t be opened as a photo. Try a JPG or PNG.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function compressImage(file, { max = 1600, aspect = null, maxChars = 800000 } = {}) {
+  const img = await decodeImage(file);
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (aspect) {
+    if (sw / sh > aspect) { const nw = sh * aspect; sx = (sw - nw) / 2; sw = nw; }
+    else { const nh = sw / aspect; sy = (sh - nh) * 0.2; sh = nh; } // keep faces: crop mostly from the bottom
+  }
+  let scale = Math.min(1, max / Math.max(sw, sh));
+  let q = 0.84;
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const out = c.toDataURL('image/jpeg', q);
+    if (out.length <= maxChars) return out;
+    q = Math.max(0.5, q - 0.08); scale *= 0.85;
+  }
+  throw new Error('That photo is too large even after resizing. Try a smaller one.');
+}
+
+// “How this works” boxes remember whether you closed them.
+function initHowto() {
+  $$('details.howto').forEach((d) => {
+    const k = 'tpa-howto-' + d.dataset.howto;
+    try { if (localStorage.getItem(k) === 'closed') d.open = false; } catch { /* ignore */ }
+    d.addEventListener('toggle', () => { try { localStorage.setItem(k, d.open ? 'open' : 'closed'); } catch { /* ignore */ } });
+  });
+}
 
 let F, fs, auth, authMod, db;
 
@@ -110,7 +155,9 @@ function startApp() {
   if (started) return;
   started = true;
   initTabs();
+  initHowto();
   initEvents();
+  initPhotos();
   initContent();
   initTeam();
   initInbox();
@@ -216,7 +263,7 @@ function editEvent(existing) {
       if (existing?.id) await fs.updateDoc(fs.doc(db, 'events', existing.id), data);
       else await fs.addDoc(fs.collection(db, 'events'), { ...data, createdAt: fs.serverTimestamp() });
       d.close();
-      toast(data.published ? 'Saved — it’s live on the calendar.' : 'Saved as a draft.');
+      toast(data.published ? 'Saved — it’s live on the calendar.' : 'Saved as a draft (not on the website yet).', data.published ? '/events/' : null);
     } catch (err) {
       const st = $('[data-ev-status]', f); st.textContent = 'Could not save: ' + err.message; st.className = 'form-status is-err'; st.hidden = false;
     }
@@ -295,7 +342,7 @@ async function initContent() {
         updatedAt: fs.serverTimestamp(),
       });
       st.textContent = 'Saved. Changes are live.';
-      toast('Page text saved.');
+      toast('Page text saved — it’s live.', '/');
     } catch (err) { st.textContent = 'Could not save: ' + err.message; }
   });
 }
@@ -400,8 +447,19 @@ function personForm(p = {}) {
       <div class="field"><label for="tm-chapter">Chapter</label><select class="select" id="tm-chapter" name="chapter">${CHAPTERS.map((c) => `<option value="${c.id}"${c.id === (p.chapter || 'detroit') ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>
       <div class="field"><label for="tm-order">Display order</label><input class="input" id="tm-order" name="order" type="number" min="1" max="99" value="${esc(p.order ?? '')}"></div>
     </div>
-    <div class="field"><label for="tm-photo">Photo link</label><input class="input" id="tm-photo" name="photoUrl" maxlength="500" value="${esc(p.photoUrl)}" placeholder="https://… or /assets/img/…">
-      ${STORAGE_ENABLED ? '<label class="check" style="margin-top:.4rem">Or upload: <input type="file" name="upload" accept="image/jpeg,image/png,image/webp"></label>' : '<p class="hint">Paste a link to a square or portrait photo.</p>'}</div>
+    <div class="field">
+      <span class="field-label" id="tm-photo-label">Photo</span>
+      <div class="photo-pick">
+        <div class="photo-preview" data-photo-preview>${p.photoUrl ? `<img src="${esc(url(p.photoUrl))}" alt="">` : '<span>No photo yet</span>'}</div>
+        <div class="stack-sm">
+          <input class="file-input" id="tm-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="tm-photo-hint" data-person-file>
+          <label class="btn btn--sm" for="tm-file">${p.photoUrl ? 'Change photo' : 'Upload a photo'}</label>
+          <button class="btn btn--sm btn--ghost" type="button" data-person-photo-remove${p.photoUrl ? '' : ' hidden'}>Remove photo</button>
+          <p class="hint" id="tm-photo-hint">A clear head-and-shoulders photo works best. It’s cropped to a portrait shape automatically.</p>
+        </div>
+      </div>
+      <input type="hidden" name="photoUrl" value="${esc(p.photoUrl)}">
+    </div>
     <div class="field"><label for="tm-bio">Bio</label><textarea class="textarea" id="tm-bio" name="bio" maxlength="3000">${esc(p.bio)}</textarea></div>
     <label class="check"><input type="checkbox" name="visible"${p.visible === false ? '' : ' checked'}> Show on the website</label>
     <div class="form-status" data-tm-status role="alert" hidden></div>
@@ -409,30 +467,45 @@ function personForm(p = {}) {
   </form></div>`;
 }
 
-async function uploadPhoto(file) {
-  const st = await import(`${FIREBASE_SDK}/firebase-storage.js`);
-  const storage = st.getStorage(F.app);
-  if (file.size > 5 * 1024 * 1024) throw new Error('Photo must be under 5 MB.');
-  const ref = st.ref(storage, `team/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`);
-  await st.uploadBytes(ref, file, { contentType: file.type });
-  return st.getDownloadURL(ref);
-}
 
 function editPerson(p) {
-  openEditor(personForm(p || {}), async (f, d) => {
+  const { form } = openEditor(personForm(p || {}), async (f, d) => {
     const status = $('[data-tm-status]', f);
     const fail = (m) => { status.textContent = m; status.className = 'form-status is-err'; status.hidden = false; };
     if (!f.name.value.trim()) return fail('Add a name.');
-    let photoUrl = f.photoUrl.value.trim();
+    const photoUrl = f.photoUrl.value.trim();
     try {
-      if (STORAGE_ENABLED && f.upload?.files[0]) photoUrl = await uploadPhoto(f.upload.files[0]);
-      if (photoUrl && !/^(https:\/\/|\/)/.test(photoUrl)) return fail('Photo link must start with https:// or /');
+      if (photoUrl && !/^(https:\/\/|\/)/.test(photoUrl) && !isImageData(photoUrl)) return fail('That photo couldn’t be used. Try uploading it again.');
       const data = { name: f.name.value.trim(), role: f.role.value.trim(), chapter: f.chapter.value, order: Number(f.order.value) || 99, photoUrl, bio: f.bio.value.trim(), visible: f.visible.checked, updatedAt: fs.serverTimestamp() };
       if (p?.id) await fs.updateDoc(fs.doc(db, 'team', p.id), data);
       else await fs.addDoc(fs.collection(db, 'team'), data);
       d.close();
-      toast('Team updated.');
+      toast('Saved — the staff list is updated.', '/about/#team');
     } catch (err) { fail('Could not save: ' + err.message); }
+  });
+  const preview = $('[data-photo-preview]', form);
+  const removeBtn = $('[data-person-photo-remove]', form);
+  const status = $('[data-tm-status]', form);
+  $('[data-person-file]', form).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    preview.innerHTML = '<span>Preparing photo…</span>';
+    try {
+      const data = await compressImage(file, { max: 900, aspect: 4 / 5, maxChars: 400000 });
+      form.photoUrl.value = data;
+      preview.innerHTML = `<img src="${data}" alt="">`;
+      removeBtn.hidden = false;
+      status.className = 'form-status is-ok'; status.textContent = 'Photo ready. Click Save to put it on the website.'; status.hidden = false;
+    } catch (err) {
+      preview.innerHTML = '<span>No photo</span>';
+      status.className = 'form-status is-err'; status.textContent = err.message; status.hidden = false;
+    }
+    e.target.value = '';
+  });
+  removeBtn.addEventListener('click', () => {
+    form.photoUrl.value = '';
+    preview.innerHTML = '<span>No photo — initials will show</span>';
+    removeBtn.hidden = true;
   });
 }
 
@@ -454,6 +527,114 @@ function initTeam() {
     if (b.dataset.delPerson && (await confirmDialog(`Remove ${p.name} from the website?`, 'Remove'))) {
       await fs.deleteDoc(fs.doc(db, 'team', p.id));
       toast('Removed.');
+    }
+  });
+}
+
+// ---------------- Photos ----------------
+let galleries = [];
+let photoPage = '/';
+let photoDocs = [];
+let unsubPhotos = null;
+let queue = [];
+
+function renderPhotoList() {
+  const g = galleries.find((x) => x.page === photoPage);
+  const hidden = new Set(photoDocs.filter((p) => p.builtin && p.hidden).map((p) => p.builtin));
+  const uploads = photoDocs.filter((p) => isImageData(p.src)).sort((a, b) => (b.order || 0) - (a.order || 0));
+  const up = uploads.map((p) => `<figure class="photo-card">
+      <img src="${p.src}" alt="">
+      <figcaption><span class="pill pill--gold">Your upload</span>
+        <label class="visually-hidden" for="alt-${esc(p.id)}">Description</label>
+        <input class="input input--sm" id="alt-${esc(p.id)}" value="${esc(p.alt)}" maxlength="300" data-alt-for="${esc(p.id)}">
+        <div class="btn-row"><button class="btn btn--sm" type="button" data-alt-save="${esc(p.id)}">Save description</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-photo-del="${esc(p.id)}">Remove</button></div></figcaption></figure>`).join('');
+  const orig = (g?.items || []).map((it) => {
+    const off = hidden.has(it.src);
+    return `<figure class="photo-card${off ? ' is-off' : ''}">
+      <img src="${esc(url(it.thumb))}" alt="">
+      <figcaption><span class="pill">${off ? 'Hidden' : 'Original'}</span><p>${esc(it.alt)}</p>
+        <button class="btn btn--sm ${off ? '' : 'btn--ghost'}" type="button" data-builtin="${esc(it.src)}" data-on="${off ? '1' : '0'}">${off ? 'Show again' : 'Hide'}</button></figcaption></figure>`;
+  }).join('');
+  $('[data-photo-list]').innerHTML = up + orig || '<p class="muted">No photos in this gallery.</p>';
+}
+
+function watchPhotos() {
+  unsubPhotos?.();
+  $('[data-photo-list]').innerHTML = '<p class="muted">Loading…</p>';
+  unsubPhotos = fs.onSnapshot(fs.query(fs.collection(db, 'photos'), fs.where('page', '==', photoPage)), (snap) => {
+    photoDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderPhotoList();
+  }, (err) => { $('[data-photo-list]').innerHTML = `<p class="form-status is-err">Couldn’t load photos: ${esc(err.message)}</p>`; });
+}
+
+function renderQueue() {
+  $('[data-photo-queue]').innerHTML = queue.map((q, i) => `<figure class="photo-card">
+    ${q.src ? `<img src="${q.src}" alt="">` : `<div class="photo-wait">${esc(q.error || 'Preparing…')}</div>`}
+    <figcaption><label for="q-alt-${i}">Describe this photo *</label>
+      <input class="input input--sm" id="q-alt-${i}" data-q-alt="${i}" maxlength="300" value="${esc(q.alt)}" placeholder="e.g. Volunteers cleaning up a lot on the east side">
+      <button class="btn btn--sm btn--ghost" type="button" data-q-del="${i}">Remove<span class="visually-hidden"> photo ${i + 1}</span></button></figcaption></figure>`).join('');
+  $('[data-photo-queue-actions]').hidden = !queue.length;
+  $('[data-photo-save]').textContent = queue.length > 1 ? `Add ${queue.length} photos to website` : 'Add to website';
+}
+
+async function initPhotos() {
+  galleries = await fetch(url('/assets/data/galleries.json')).then((r) => r.json()).catch(() => []);
+  const sel = $('[data-photo-page]');
+  sel.innerHTML = galleries.map((g) => `<option value="${esc(g.page)}">${esc(g.name)}</option>`).join('');
+  photoPage = galleries[0]?.page || '/';
+  const view = $('[data-photo-view]');
+  const setView = () => { view.href = url(photoPage); };
+  setView();
+  sel.addEventListener('change', () => { photoPage = sel.value; setView(); watchPhotos(); });
+  watchPhotos();
+
+  $('[data-photo-files]').addEventListener('change', async (e) => {
+    const files = [...e.target.files].slice(0, 12);
+    e.target.value = '';
+    const start = queue.length;
+    files.forEach((f) => queue.push({ name: f.name, alt: '', src: '' }));
+    renderQueue();
+    for (let i = 0; i < files.length; i++) {
+      try { queue[start + i].src = await compressImage(files[i]); }
+      catch (err) { queue[start + i].error = err.message; }
+      renderQueue();
+    }
+  });
+  $('[data-photo-queue]').addEventListener('input', (e) => { const i = e.target.dataset.qAlt; if (i !== undefined) queue[i].alt = e.target.value; });
+  $('[data-photo-queue]').addEventListener('click', (e) => { const b = e.target.closest('[data-q-del]'); if (b) { queue.splice(Number(b.dataset.qDel), 1); renderQueue(); } });
+  $('[data-photo-clear]').addEventListener('click', () => { queue = []; renderQueue(); });
+  $('[data-photo-save]').addEventListener('click', async (e) => {
+    const ready = queue.filter((q) => q.src);
+    const missing = queue.findIndex((q) => q.src && !q.alt.trim());
+    if (!ready.length) return toast('Choose a photo first.');
+    if (missing > -1) { toast('Add a short description for each photo.'); $(`[data-q-alt="${missing}"]`)?.focus(); return; }
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Uploading…';
+    try {
+      let n = Date.now();
+      for (const q of ready) await fs.addDoc(fs.collection(db, 'photos'), { page: photoPage, src: q.src, alt: q.alt.trim(), order: n++, createdAt: fs.serverTimestamp() });
+      queue = queue.filter((q) => !q.src);
+      renderQueue();
+      toast(ready.length > 1 ? `${ready.length} photos added — they’re live.` : 'Photo added — it’s live.', photoPage);
+    } catch (err) { toast('Couldn’t upload: ' + err.message); }
+    finally { btn.disabled = false; renderQueue(); }
+  });
+  $('[data-photo-list]').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-photo-del]');
+    const save = e.target.closest('[data-alt-save]');
+    const bi = e.target.closest('[data-builtin]');
+    if (del && (await confirmDialog('Remove this photo from the website? This can’t be undone.', 'Remove'))) {
+      await fs.deleteDoc(fs.doc(db, 'photos', del.dataset.photoDel)); toast('Photo removed.');
+    }
+    if (save) {
+      const v = $(`[data-alt-for="${save.dataset.altSave}"]`).value.trim();
+      if (!v) return toast('Add a short description first.');
+      await fs.updateDoc(fs.doc(db, 'photos', save.dataset.altSave), { alt: v, updatedAt: fs.serverTimestamp() }); toast('Description saved.');
+    }
+    if (bi) {
+      const id = 'hide-' + (photoPage.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'home') + '-' + bi.dataset.builtin;
+      if (bi.dataset.on === '1') { await fs.deleteDoc(fs.doc(db, 'photos', id)); toast('Photo is showing again.', photoPage); }
+      else { await fs.setDoc(fs.doc(db, 'photos', id), { page: photoPage, builtin: bi.dataset.builtin, hidden: true, updatedAt: fs.serverTimestamp() }); toast('Photo hidden from the website.', photoPage); }
     }
   });
 }

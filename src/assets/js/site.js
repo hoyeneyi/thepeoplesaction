@@ -1,5 +1,5 @@
 // Global behaviour: navigation, editable text, announcement banner, team overrides.
-import { loadContent, loadTeam } from './data.js';
+import { loadContent, loadTeam, loadPhotos, isImageData } from './data.js';
 import { url } from './base.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -72,7 +72,7 @@ function applyContent(content) {
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-const safeUrl = (u) => (/^(https:\/\/|\/)/.test(u || '') ? u : '');
+const safeUrl = (u) => (/^(https:\/\/|\/)/.test(u || '') || isImageData(u) ? u : '');
 
 const initials = (n) => String(n || '').split(',')[0].trim().split(/\s+/).map((w) => w[0] || '').slice(0, 2).join('').toUpperCase();
 
@@ -91,10 +91,22 @@ async function applyTeam() {
     </article>`).join('');
 }
 
+// Galleries: add photos staff uploaded in the portal (newest first) and hide originals they turned off.
+async function applyGalleries() {
+  for (const g of $$('[data-gallery]')) {
+    const photos = await loadPhotos(g.dataset.gallery);
+    if (!photos.length) continue;
+    const hidden = new Set(photos.filter((p) => p.builtin && p.hidden).map((p) => p.builtin));
+    $$('[data-photo]', g).forEach((a) => { a.hidden = hidden.has(a.dataset.photo); });
+    const uploads = photos.filter((p) => isImageData(p.src)).sort((a, b) => (b.order || 0) - (a.order || 0));
+    g.insertAdjacentHTML('afterbegin', uploads.map((p) =>
+      `<a href="${p.src}" data-lightbox data-upload><img src="${p.src}" alt="${esc(p.alt || 'Photo from The Peoples Action')}" decoding="async"><span class="visually-hidden"> (view larger)</span></a>`).join(''));
+  }
+}
+
 // Gallery lightbox: links marked data-lightbox open the full photo in a dialog.
 function initLightbox() {
-  const links = $$('[data-lightbox]');
-  if (!links.length) return;
+  if (!$$('[data-lightbox], [data-gallery]').length) return;
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
   dlg.setAttribute('aria-label', 'Photo viewer');
@@ -118,7 +130,7 @@ function initLightbox() {
     if (!a) return;
     e.preventDefault();
     trigger = a;
-    group = [...(a.closest('.gallery') || document).querySelectorAll('[data-lightbox]')];
+    group = [...(a.closest('.gallery') || document).querySelectorAll('[data-lightbox]')].filter((x) => !x.hidden);
     i = group.indexOf(a);
     show();
     dlg.showModal();
@@ -136,3 +148,4 @@ initNav();
 initLightbox();
 loadContent().then(applyContent).catch(() => {});
 applyTeam().catch(() => {});
+applyGalleries().catch(() => {});

@@ -42,3 +42,49 @@ body.admin { background: var(--paper); }
 .thumb { width: 56px; height: 56px; object-fit: cover; border: 2px solid var(--ink); background: var(--paper-2); }
 .row-with-thumb { display: flex; gap: .9rem; align-items: center; }
 @media (max-width: 520px) { [data-user-email] { display: none; } }
+
+/* ---- Directions & welcome ---- */
+.welcome { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; background: var(--ink); color: var(--paper); border-left: 8px solid var(--gold); padding: var(--s-5) var(--s-6); margin-bottom: var(--s-6); }
+.welcome h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); margin-bottom: .5rem; }
+.welcome p { margin: 0; color: #e6e1d6; max-width: 70ch; }
+.welcome .btn--ghost { --fg: var(--paper); --bd: var(--paper); }
+.howto { background: #fff8e1; border: 2px solid var(--ink); border-left: 8px solid var(--gold); margin: 0 0 var(--s-5); }
+.howto summary { cursor: pointer; padding: .8rem 1rem; font: 800 .85rem/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; list-style: none; display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::before { content: "?"; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; background: var(--ink); color: var(--gold); border-radius: 50%; font-size: .9rem; letter-spacing: 0; }
+.howto summary::after { content: "Show"; margin-left: auto; font-size: .72rem; color: var(--muted); }
+.howto[open] summary::after { content: "Hide"; }
+.howto ol { margin: 0; padding: 0 1.2rem 1rem 2.6rem; display: grid; gap: .45rem; }
+.howto li { max-width: 75ch; }
+.howto-note { margin: 0; padding: .7rem 1rem .9rem; border-top: 1.5px dashed var(--ink); font-size: .95rem; max-width: none; }
+.howto code { background: #fff; padding: 0 .3em; }
+.login-help { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 2px solid var(--paper-2); font-size: .95rem; }
+.login-help p { margin: 0 0 .6rem; }
+
+/* ---- File pickers ---- */
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-input:focus-visible + label { box-shadow: var(--focus); }
+.file-input + label { cursor: pointer; }
+.upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.field-label { font: 800 .8rem/1.2 var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+.input--sm { min-height: 42px; padding: .5rem .7rem; font-size: .95rem; }
+
+/* ---- Photos ---- */
+.photo-page-pick { max-width: 420px; margin-bottom: var(--s-5); }
+.photo-page-pick .hint { margin-top: .3rem; }
+.photo-queue, .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-4); }
+.photo-queue:not(:empty) { margin: var(--s-4) 0; }
+.photo-card { margin: 0; background: var(--white); border: 2px solid var(--ink); display: flex; flex-direction: column; }
+.photo-card img, .photo-wait { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 2px solid var(--ink); background: var(--paper-2); }
+.photo-wait { display: grid; place-items: center; padding: 1rem; text-align: center; font-size: .9rem; color: var(--muted); }
+.photo-card figcaption { padding: .7rem; display: grid; gap: .5rem; align-content: start; flex: 1; font-size: .9rem; }
+.photo-card figcaption p { margin: 0; color: var(--muted); font-size: .85rem; }
+.photo-card label { font: 800 .72rem/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.photo-card .pill { justify-self: start; }
+.photo-card.is-off img { opacity: .35; filter: grayscale(1); }
+
+/* ---- Headshot picker ---- */
+.photo-pick { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.photo-preview { width: 120px; aspect-ratio: 4 / 5; border: 2px solid var(--ink); background: var(--navy); color: var(--paper); display: grid; place-items: center; text-align: center; font-size: .78rem; padding: .3rem; overflow: hidden; flex: none; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.toast a { color: var(--gold); margin-left: .4rem; }

@@ -69,6 +69,8 @@ function picture(attrStr, rel) {
   return `<picture><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/assets/img/${a.src}-${largest}.jpg" srcset="${set('jpg')}" sizes="${sizes}" alt="${alt}" loading="${loading}" decoding="async"${style}></picture>`;
 }
 
+let galleryItems = [];
+const galleries = [];
 // {{gal src="cvi-group" alt="..." cls="w"}} -> gallery tile linking to the largest JPEG (opens in the lightbox)
 function galleryTile(attrStr, rel) {
   const a = {};
@@ -76,7 +78,8 @@ function galleryTile(attrStr, rel) {
   const widths = imgFiles.map((f) => f.match(new RegExp(`^${a.src}-(\\d+)\\.jpg$`))).filter(Boolean).map((m) => +m[1]).sort((x, y) => x - y);
   if (!widths.length) throw new Error(`No image files for "${a.src}" (in ${rel})`);
   const pic = picture(`src="${a.src}" alt="${a.alt}" sizes="${a.sizes || '(max-width: 760px) 50vw, 34vw'}"${a.pos ? ` pos="${a.pos}"` : ''}`, rel);
-  return `<a class="${a.cls || ''}" href="/assets/img/${a.src}-${widths[widths.length - 1]}.jpg" data-lightbox>${pic}<span class="visually-hidden"> (view larger)</span></a>`;
+  galleryItems.push({ src: a.src, alt: a.alt, thumb: `/assets/img/${a.src}-480.jpg` });
+  return `<a class="${a.cls || ''}" href="/assets/img/${a.src}-${widths[widths.length - 1]}.jpg" data-lightbox data-photo="${a.src}">${pic}<span class="visually-hidden"> (view larger)</span></a>`;
 }
 
 const pagesDir = join(SRC, 'pages');
@@ -99,7 +102,12 @@ for (const file of walk(pagesDir).filter((f) => f.endsWith('.html'))) {
     if (!(n in partials)) throw new Error(`Unknown partial "${n}" in ${rel}`);
     return partials[n];
   });
+  galleryItems = [];
   html = html.replace(/\{\{gal\s+([\s\S]*?)\}\}/g, (_, attrs) => galleryTile(attrs, rel));
+  if (galleryItems.length) {
+    html = html.replace('<div class="gallery">', `<div class="gallery" data-gallery="${urlPath}">`);
+    galleries.push({ page: urlPath, name: meta.gallery || vars.title.split(' — ')[0], items: galleryItems });
+  }
   html = html.replace(/\{\{img\s+([\s\S]*?)\}\}/g, (_, attrs) => picture(attrs, rel));
   html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : `{{${k}}}`));
   // current-page marker for nav
@@ -124,6 +132,9 @@ for (const file of walk(pagesDir).filter((f) => f.endsWith('.html'))) {
 mkdirSync(join(OUT, 'assets/data'), { recursive: true });
 cmsFields.sort((a, b) => (a.page === '/' ? -1 : b.page === '/' ? 1 : a.page.localeCompare(b.page)));
 writeFileSync(join(OUT, 'assets/data/cms-fields.json'), JSON.stringify(cmsFields, null, 2));
+// Gallery manifest for the staff portal's Photos tab (built-in photos per page).
+galleries.sort((a, b) => (a.page === '/' ? -1 : b.page === '/' ? 1 : a.page.localeCompare(b.page)));
+writeFileSync(join(OUT, 'assets/data/galleries.json'), JSON.stringify(galleries, null, 2));
 
 writeFileSync(
   join(OUT, 'sitemap.xml'),

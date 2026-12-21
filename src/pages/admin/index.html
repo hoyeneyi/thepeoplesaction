@@ -57,6 +57,10 @@
       </div>
       <div class="form-status" data-login-status role="status" aria-live="polite" hidden></div>
     </form>
+    <div class="login-help">
+      <p><strong>Use the shared staff login:</strong> the email is <strong>info@thepeoplesaction.com</strong>. Ask your team lead for the password.</p>
+      <p><strong>Forgot the password?</strong> Type the email above, click <em>Forgot password?</em>, then open the reset link sent to the info@ inbox.</p>
+    </div>
   </section>
 
   <!-- Signed in but not an admin -->
@@ -69,10 +73,18 @@
 
   <!-- Portal -->
   <div data-view="app" hidden>
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div>
+        <h1 id="welcome-title">Welcome to the staff portal</h1>
+        <p>Pick what you want to update from the tabs below. <strong>Anything you save goes live on the website right away</strong>, so there's nothing else to publish. Each tab has a <em>How this works</em> box with the steps.</p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">View the website<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </section>
     <nav class="admin-tabs" aria-label="Staff portal sections" role="tablist">
-      <button role="tab" type="button" id="tab-events" aria-controls="panel-events" aria-selected="true" data-tab="events">Events</button>
+      <button role="tab" type="button" id="tab-events" aria-controls="panel-events" aria-selected="true" data-tab="events">Calendar</button>
       <button role="tab" type="button" id="tab-content" aria-controls="panel-content" aria-selected="false" tabindex="-1" data-tab="content">Page text &amp; banner</button>
-      <button role="tab" type="button" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1" data-tab="team">Team</button>
+      <button role="tab" type="button" id="tab-photos" aria-controls="panel-photos" aria-selected="false" tabindex="-1" data-tab="photos">Photos</button>
+      <button role="tab" type="button" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1" data-tab="team">Staff</button>
       <button role="tab" type="button" id="tab-inbox" aria-controls="panel-inbox" aria-selected="false" tabindex="-1" data-tab="inbox">Inbox <span class="badge" data-inbox-count hidden></span></button>
       <button role="tab" type="button" id="tab-admins" aria-controls="panel-admins" aria-selected="false" tabindex="-1" data-tab="admins">Admins</button>
     </nav>
@@ -80,9 +92,14 @@
     <!-- EVENTS -->
     <section class="admin-panel" role="tabpanel" id="panel-events" aria-labelledby="tab-events">
       <div class="panel-head">
-        <div><h1>Events</h1><p class="muted">Published events appear on the public calendar immediately.</p></div>
+        <div><h1>Calendar events</h1><p class="muted">Adopt The Block days, tournaments, school events and community meetings.</p></div>
         <button class="btn btn--gold" type="button" data-new-event>+ New event</button>
       </div>
+      <details class="howto" data-howto="events" open>
+        <summary>How this works</summary>
+        <ol><li>Click <strong>+ New event</strong>.</li><li>Fill in the <strong>title</strong>, pick the <strong>program</strong>, and add the <strong>date</strong> and <strong>start time</strong>.</li><li>Add a location and a short description if you have them.</li><li>Leave <strong>Published</strong> ticked to show it now (untick it to save a draft).</li><li>Click <strong>Save event</strong>. It shows up on the Calendar, Get Involved and the program’s own page.</li></ol><p class="howto-note">You don’t need to add CVI Fellowship classes or Tuesday in the Community. They repeat on the calendar automatically. Use <strong>Duplicate</strong> to copy an event for a new date.</p>
+      </details>
+
       <div class="seg" role="group" aria-label="Which events">
         <button type="button" data-ev-filter="upcoming" aria-pressed="true">Upcoming</button>
         <button type="button" data-ev-filter="past" aria-pressed="false">Past</button>
@@ -94,8 +111,13 @@
     <!-- CONTENT -->
     <section class="admin-panel" role="tabpanel" id="panel-content" aria-labelledby="tab-content" hidden>
       <div class="panel-head">
-        <div><h1>Page text &amp; banner</h1><p class="muted">Leave a field blank to use the original wording.</p></div>
+        <div><h1>Page text &amp; banner</h1><p class="muted">Change the wording at the top of each page, or post a notice across the whole site.</p></div>
       </div>
+      <details class="howto" data-howto="content" open>
+        <summary>How this works</summary>
+        <ol><li><strong>Banner:</strong> tick “Show the banner”, type one short sentence, and add a link if you like (for example <code>/events/</code>).</li><li><strong>Page wording:</strong> scroll to the page you want. The grey text in each box is what the website says now.</li><li>Type your new wording in the box. Leave a box empty to keep the original wording.</li><li>Click <strong>Save page text</strong> at the bottom, then refresh the website to see it.</li></ol><p class="howto-note">To take the banner down, untick “Show the banner” and save.</p>
+      </details>
+
       <form class="form" data-content-form>
         <fieldset class="admin-fieldset">
           <legend>Announcement banner</legend>
@@ -111,24 +133,64 @@
       </form>
     </section>
 
+    <!-- PHOTOS -->
+    <section class="admin-panel" role="tabpanel" id="panel-photos" aria-labelledby="tab-photos" hidden>
+      <div class="panel-head">
+        <div><h1>Photos</h1><p class="muted">Add photos to the galleries on the website, or hide ones you don’t want shown.</p></div>
+      </div>
+      <details class="howto" data-howto="photos" open>
+        <summary>How this works</summary>
+        <ol><li>Choose which <strong>page’s gallery</strong> you want to change.</li><li>Click <strong>Choose photos</strong> and pick one or more photos from your phone or computer. They’re resized automatically.</li><li>Under each photo, write a short <strong>description</strong> of what it shows (this helps visitors who use screen readers).</li><li>Click <strong>Add to website</strong>. New photos appear first in that page’s gallery.</li><li>To take a photo off the website, click <strong>Remove</strong> (your uploads) or <strong>Hide</strong> (the original photos). Hidden originals can be shown again anytime.</li></ol><p class="howto-note">Only post photos of young people if you have permission from them or their parent or guardian.</p>
+      </details>
+      <div class="field photo-page-pick">
+        <label for="ph-page">Gallery</label>
+        <select class="select" id="ph-page" data-photo-page></select>
+        <p class="hint"><a data-photo-view href="/" target="_blank" rel="noopener">See this page on the website<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      </div>
+      <fieldset class="admin-fieldset">
+        <legend>Add photos</legend>
+        <div class="upload-row">
+          <input class="file-input" id="ph-files" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photo-files>
+          <label class="btn" for="ph-files">Choose photos</label>
+          <span class="muted">JPG, PNG or WebP. Photos from a phone are fine.</span>
+        </div>
+        <div class="photo-queue" data-photo-queue aria-live="polite"></div>
+        <div class="btn-row" data-photo-queue-actions hidden>
+          <button class="btn btn--gold" type="button" data-photo-save>Add to website</button>
+          <button class="btn btn--ghost" type="button" data-photo-clear>Cancel</button>
+        </div>
+      </fieldset>
+      <h2 class="kicker" style="margin:var(--s-6) 0 var(--s-3)">On the website now</h2>
+      <div class="photo-grid" data-photo-list aria-live="polite"><p class="muted">Loading…</p></div>
+    </section>
+
     <!-- TEAM -->
     <section class="admin-panel" role="tabpanel" id="panel-team" aria-labelledby="tab-team" hidden>
       <div class="panel-head">
-        <div><h1>Team</h1><p class="muted">Until you add people here, the site shows the original team listing.</p></div>
+        <div><h1>Staff</h1><p class="muted">The “Meet the staff” section on the About page.</p></div>
         <div class="btn-row">
           <button class="btn btn--ghost" type="button" data-import-team>Import current team</button>
           <button class="btn btn--gold" type="button" data-new-person>+ Add person</button>
         </div>
       </div>
+      <details class="howto" data-howto="team" open>
+        <summary>How this works</summary>
+        <ol><li><strong>First time only:</strong> click <strong>Import current team</strong> to bring in the staff already on the website.</li><li>Click <strong>Edit</strong> next to a person to change their name, title, bio or photo.</li><li>To add a <strong>headshot</strong>, click <strong>Upload a photo</strong> in their form. It’s cropped to a portrait shape automatically.</li><li>Use <strong>Display order</strong> to change who appears first (1 = first).</li><li>Click <strong>Save</strong>. To hide someone without deleting them, untick “Show on the website”.</li></ol>
+      </details>
       <div class="admin-list" data-team-list aria-live="polite"></div>
     </section>
 
     <!-- INBOX -->
     <section class="admin-panel" role="tabpanel" id="panel-inbox" aria-labelledby="tab-inbox" hidden>
       <div class="panel-head">
-        <div><h1>Inbox</h1><p class="muted">Messages and volunteer sign-ups from the website’s contact form.</p></div>
+        <div><h1>Inbox</h1><p class="muted">Volunteer sign-ups and messages sent from the website.</p></div>
         <button class="btn btn--ghost" type="button" data-export>Export CSV</button>
       </div>
+      <details class="howto" data-howto="inbox" open>
+        <summary>How this works</summary>
+        <ol><li>New sign-ups and messages show under <strong>New</strong>. The red number on the tab shows how many.</li><li>Click someone’s email address to reply from your own email.</li><li>Click <strong>Mark handled</strong> when you’re done. It moves to <strong>Handled</strong>.</li><li><strong>Export CSV</strong> downloads everything as a spreadsheet, which is handy for a volunteer list.</li></ol><p class="howto-note"><strong>The website doesn’t email you</strong> when something new arrives. Check this Inbox a few times a week.</p>
+      </details>
+
       <div class="seg" role="group" aria-label="Which messages">
         <button type="button" data-msg-filter="new" aria-pressed="true">New</button>
         <button type="button" data-msg-filter="handled" aria-pressed="false">Handled</button>
@@ -140,6 +202,7 @@
     <!-- ADMINS -->
     <section class="admin-panel" role="tabpanel" id="panel-admins" aria-labelledby="tab-admins" hidden>
       <div class="panel-head"><div><h1>Admins</h1><p class="muted">People who can sign in to this portal.</p></div></div>
+      <p class="notice"><strong>You probably don’t need this tab.</strong> Your team shares one login. It’s only for giving someone their own separate login, which Hafeez can help with.</p>
       <ol class="admin-steps">
         <li>In the Firebase console, open <strong>Authentication → Users → Add user</strong> and create their email + password.</li>
         <li>Copy their <strong>User UID</strong> and add it below.</li>
