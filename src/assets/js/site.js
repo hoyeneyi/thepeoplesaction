@@ -84,7 +84,7 @@ async function applyTeam() {
   $$('[data-team-extra]').forEach((el) => { el.hidden = true; });
   host.innerHTML = people.map((p) => `
     <article class="person">
-      ${safeUrl(p.photoUrl) ? `<figure class="photo"><img src="${esc(url(safeUrl(p.photoUrl)))}" alt="Portrait of ${esc(p.name)}" loading="lazy"></figure>` : `<div class="monogram" aria-hidden="true"><span>${esc(initials(p.name))}</span></div>`}
+      ${safeUrl(p.photoUrl) ? `<figure class="photo"><img src="${esc(url(safeUrl(p.photoUrl)))}" alt="Portrait of ${esc(p.name)}" loading="lazy"></figure>` : `<div class="monogram" aria-hidden="true"><img src="${esc(url('/assets/img/tpa-seal-512.png'))}" alt="" width="512" height="512" loading="lazy" decoding="async"></div>`}
       <h3>${esc(p.name)}</h3>
       <p class="role kicker muted">${esc(p.role)}</p>
       ${p.bio ? `<details><summary>Read bio<span class="visually-hidden"> — ${esc(p.name)}</span></summary>${esc(p.bio).split(/\n{2,}/).map((t) => `<p>${t}</p>`).join('')}</details>` : ''}

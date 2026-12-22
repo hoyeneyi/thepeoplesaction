@@ -15,18 +15,16 @@ Site rebuilt around TPA's December 2026 "Website Outline" doc (content + 27 phot
 - `npm test`: Playwright + axe across 11 pages × 5 widths, redirects, forms, lightbox, calendar, admin flow. In sandboxes without Playwright's own browser, run with `CHROME_PATH=/path/to/chrome npm test`.
 
 ## Needs TPA's input (placeholders or unverified)
-1. **Vision statement** — TPA asked for a Vision section but didn't supply one. A draft is on /about/ (editable field `about.vision`): "We see a Detroit where young people are empowered…". Confirm or replace.
-2. **Zone map** — the doc says "map below" but no map was attached. /about/#zone shows a "being finalized" panel (editable `about.zone.map`).
-3. **Negus Vu** — the doc gives only "Executive Director"; the bio shown is the old website's. Confirm or send a new one.
-4. **Name spellings** — doc has "Domonique" (heading) vs "Dominique" (bio) and "Dimaonte" (heading) vs "Diamante" (bio). Site uses **Domonique Allen** and **Diamante Baldwin**.
-5. **Headshots** for the other 7 staff.
-6. **Adopt The Block dates** — doc says dates exist but none were sent. Add them as events in the admin portal (category Adopt The Block).
-7. **Holiday closures** for the weekly schedule (CVI Fellowship currently shows on Dec 25 / Jan 1).
-8. **Photo permissions** — several photos show minors; TPA was asked to confirm permission and hasn't answered yet.
-9. **Volunteer Agreement & Release Packet** — not supplied; the interest form tells volunteers TPA will send it.
-10. **Home video** — doc mentions "maybe a video"; none supplied. YouTube is linked in the social band.
-11. **Impact report PDFs** — the old Wix links now 404, so they were removed. Send the PDFs if they should be republished.
-12. **Domain — DONE 2026-12-20.** Site is live at https://www.thepeoplesaction.org (GitHub Pages custom domain, HTTPS enforced). In Wix DNS for thepeoplesaction.org: A records → 185.199.108.153 / .109 / .110 / .111, `www` CNAME → hoyeneyi.github.io (previous Wix values: A 185.230.63.107/.186/.171, www → cdn3.wixdns.net). thepeoplesaction.com was NOT changed — it carries the Google Workspace email (MX → aspmx.l.google.com). Both domains stay registered at Wix (renew 2031 / 2029); no Wix site plan is needed.
+Answered by Alexis Bruce on 2026-12-22 (now on the site): name spellings **Dominique Allen** / **Diamante Baldwin**; the vision draft is approved; no new bio from Negus Vu (the old-site bio stays); zone map = TPA's Google My Map, embedded on /about/#zone; staff without headshots show the TPA seal until headshots are taken (staff can upload them in the portal); Tuesday in the Community is 4–7 pm every Tuesday; CVI Fellowship has no public address (referral only) and no classes on major holidays; no impact-report PDFs and no home video for now; volunteer form fields stay as they are.
+
+Still open:
+1. **Tuesday in the Community address** — Alexis said it can be public but didn't give it. Add it to `src/assets/data/recurring.json` (`location`, `address`) once sent.
+2. **Volunteer Agreement & Release Packet** — it's a link; the link itself hasn't been sent. Add it to /get-involved/ when it arrives.
+3. **Major holidays** — no Fellowship on: New Year's Day, MLK Day, Memorial Day, Juneteenth, July 4, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas, New Year's Eve (weekend dates move to the nearest weekday). Defined in `majorHolidays()` in `src/assets/js/data.js`; confirm the list with TPA. Tuesday in the Community is NOT skipped on holidays.
+4. **Headshots** — coming from TPA's photo shoot; staff upload them in the portal (Staff tab).
+5. **Adopt The Block dates** — add as events in the portal.
+6. **Photo permissions** — several photos show minors; permission not yet confirmed.
+7. **Domain — DONE 2026-12-20.** Site is live at https://www.thepeoplesaction.org (GitHub Pages custom domain, HTTPS enforced). In Wix DNS for thepeoplesaction.org: A records → 185.199.108.153 / .109 / .110 / .111, `www` CNAME → hoyeneyi.github.io (previous Wix values: A 185.230.63.107/.186/.171, www → cdn3.wixdns.net). thepeoplesaction.com was NOT changed — it carries the Google Workspace email (MX → aspmx.l.google.com). Both domains stay registered at Wix (renew 2031 / 2029); no Wix site plan is needed.
 
 ## Firebase (connected 2026-12-20)
 - Project **the-peoples-action-website** (console: https://console.firebase.google.com/project/the-peoples-action-website), Spark (free) plan, Firestore in nam5, Email/Password sign-in, `www.thepeoplesaction.org` authorized, `firebase/firestore.rules` published.

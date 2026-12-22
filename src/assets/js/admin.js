@@ -383,12 +383,12 @@ const SEED_TEAM = [
     "bio": "Alexis serves as Program Manager at The Peoples Action, bringing over 10 years of experience working alongside Detroit communities through education, nonprofit leadership and community engagement. A graduate of the University of Michigan–Dearborn, where she studied Urban Planning and African and African American Studies, she has dedicated her career to advancing opportunities and creating meaningful change for historically marginalized communities.\n\nThroughout her career, she has remained committed to restorative practices, community empowerment, and building relationships that foster equity, healing and lasting impact. Her work is grounded in the belief that meaningful change happens when communities are supported, heard and empowered to shape their own futures."
   },
   {
-    "name": "Domonique Allen",
+    "name": "Dominique Allen",
     "role": "CVI Outreach Worker",
     "chapter": "detroit",
     "order": 5,
     "photoUrl": "",
-    "bio": "As a community activist and youth behavior specialist, Domonique is dedicated to reforming the very circumstances that once ensnared him. His experiences have shaped him into a visionary leader who advocates for gun violence prevention and youth empowerment in Detroit. He understands the weight of loss, having lost many friends to gun violence, and is committed to using his voice to inspire change and provide guidance to the younger generation."
+    "bio": "As a community activist and youth behavior specialist, Dominique is dedicated to reforming the very circumstances that once ensnared him. His experiences have shaped him into a visionary leader who advocates for gun violence prevention and youth empowerment in Detroit. He understands the weight of loss, having lost many friends to gun violence, and is committed to using his voice to inspire change and provide guidance to the younger generation."
   },
   {
     "name": "Shayla Howard",

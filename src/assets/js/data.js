@@ -66,6 +66,17 @@ async function staticJson(path, fallback) {
 // ---------- Recurring program schedule ----------
 // Weekly sessions (CVI Fellowship, Tuesday in the Community) live in a static file and are
 // expanded into dated occurrences, so they appear on the calendar with or without Firebase.
+// Major holidays with no CVI Fellowship (TPA, Dec 2026). A date that falls on a weekend is observed on the nearest weekday.
+export function majorHolidays(year) {
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nth = (m, wd, n) => { const d = new Date(year, m, 1); d.setDate(1 + ((wd - d.getDay() + 7) % 7) + (n - 1) * 7); return d; };
+  const last = (m, wd) => { const d = new Date(year, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() - wd + 7) % 7)); return d; };
+  const fixed = (m, day) => { const d = new Date(year, m, day); if (d.getDay() === 6) d.setDate(day - 1); if (d.getDay() === 0) d.setDate(day + 1); return d; };
+  const thanks = nth(10, 4, 4); const blackFri = new Date(year, 10, thanks.getDate() + 1);
+  return new Set([fixed(0, 1), nth(0, 1, 3), last(4, 1), fixed(5, 19), fixed(6, 4), nth(8, 1, 1), thanks, blackFri,
+    new Date(year, 11, 24), fixed(11, 25), new Date(year, 11, 31)].map(iso));
+}
+
 let recurringCache = null;
 export async function loadRecurring(now = new Date()) {
   if (!recurringCache) recurringCache = await staticJson('/assets/data/recurring.json', []);
@@ -79,6 +90,7 @@ export async function loadRecurring(now = new Date()) {
       if (!(r.weekdays || []).includes(d.getDay())) continue;
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       if ((r.skipDates || []).includes(iso)) continue;
+      if (r.skipHolidays && majorHolidays(d.getFullYear()).has(iso)) continue;
       const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), r.allDay ? 0 : sh, r.allDay ? 0 : sm);
       const end = r.allDay || Number.isNaN(eh) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate(), eh, em);
       const key = `${start.getFullYear()}-${start.getMonth() + 1}-${start.getDate()}`;

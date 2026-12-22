@@ -659,13 +659,15 @@ hr { border: 0; border-top: 2px solid var(--rule); margin: 0; }
 .pfacts dd small { display: block; font: 500 .9rem/1.45 var(--font-body); text-transform: none; color: var(--muted); margin-top: .4rem; }
 @media (max-width: 760px) { .pfacts > div { border-left: 0; border-top: 2px solid var(--ink); } .pfacts > div:first-child { border-top: 0; } }
 
-/* Staff: monogram for people without a portrait yet */
+/* Staff: the TPA seal stands in for people without a portrait yet */
 .team--staff { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-7) var(--gutter); }
 @media (max-width: 1100px) { .team--staff { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .team--staff { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .team--staff { grid-template-columns: 1fr; } }
 .monogram { aspect-ratio: 4 / 5; background: var(--navy); border: 2px solid var(--ink); display: grid; place-items: center; position: relative; overflow: hidden; margin: 0 0 var(--s-4); }
+.monogram:has(img)::before { display: none; }
 .monogram::before { content: ""; position: absolute; width: 78%; aspect-ratio: 1; border: 2px solid rgba(226,181,62,.35); clip-path: polygon(50% 0, 100% 87%, 0 87%); background: rgba(226,181,62,.06); }
+.monogram img { position: relative; width: 64%; height: auto; }
 .monogram span { position: relative; font: 900 clamp(3.2rem, 2rem + 3vw, 4.6rem)/1 var(--font-display); font-stretch: 62%; color: var(--gold); letter-spacing: .02em; }
 .person .role { min-height: 2.4em; }
 .person.is-lead { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gutter); align-items: start; }
@@ -688,6 +690,9 @@ hr { border: 0; border-top: 2px solid var(--rule); margin: 0; }
   repeating-linear-gradient(0deg, transparent 0 38px, rgba(14,22,48,.09) 38px 40px),
   repeating-linear-gradient(90deg, transparent 0 58px, rgba(14,22,48,.09) 58px 60px), var(--white);
   min-height: 320px; position: relative; display: grid; place-items: center; padding: var(--s-6); text-align: center; }
+.zone-map.has-map { display: flex; flex-direction: column; align-items: stretch; padding: 0; margin: 0; background: var(--white); min-height: 0; }
+.zone-map.has-map iframe { display: block; width: 100%; flex: 1; min-height: 420px; border: 0; }
+.zone-map.has-map figcaption { border-top: 3px solid var(--ink); padding: var(--s-3) var(--s-4); text-align: left; font-weight: 700; }
 .zone-map .pin { width: 4.5rem; height: 4.5rem; color: var(--ink); margin: 0 auto var(--s-4); }
 .zone-map p { margin-inline: auto; max-width: 34ch; }
 @media (max-width: 860px) { .zone { grid-template-columns: 1fr; } }
@@ -737,7 +742,8 @@ hr { border: 0; border-top: 2px solid var(--rule); margin: 0; }
 
 .team--outreach { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
 .team--outreach .monogram { aspect-ratio: 1 / 1; }
-.team--outreach .monogram span { font-size: clamp(2.4rem, 1.6rem + 2vw, 3.4rem); }
+.team--outreach .monogram img { position: relative; width: 64%; height: auto; }
+.monogram span { font-size: clamp(2.4rem, 1.6rem + 2vw, 3.4rem); }
 .team--outreach .person h3 { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); }
 @media (max-width: 1100px) { .team--outreach { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .team--outreach { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

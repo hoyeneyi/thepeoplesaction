@@ -452,6 +452,30 @@ section('Admin portal — static setup screen, then full flow against a mocked F
   await page.context().close();
 }
 
+section('TPA confirmations — holidays, Tuesday hours, zone map, seal for staff without headshots');
+{
+  const p = await newPage(1280);
+  await p.goto(BASE + '/about/');
+  ok(await p.locator('#zone iframe[title][src*="google.com/maps/d/embed"]').count() === 1, 'About page embeds the zone map with a title');
+  ok(await p.locator('#zone figcaption a[href*="maps/d/viewer"]').count() === 1, 'Zone map has an “open in Google Maps” link');
+  const seals = await p.locator('#team .monogram img[src*="tpa-seal"]').count();
+  ok(seals === 7 && (await p.locator('#team .monogram span').count()) === 0, `Staff without headshots show the TPA seal (${seals})`);
+  ok((await p.textContent('#team')).includes('Dominique Allen'), 'Dominique Allen spelled as confirmed');
+  const r = await p.evaluate(async () => {
+    const m = await import('/assets/js/data.js');
+    const list = await m.loadRecurring(new Date(2026, 11, 1));
+    const day = (e) => `${e.start.getFullYear()}-${e.start.getMonth() + 1}-${e.start.getDate()}`;
+    const fel = list.filter((e) => e.series === 'cvi-fellowship').map(day);
+    const tue = list.find((e) => e.series === 'tuesday-in-the-community');
+    return { xmas: fel.includes('2026-12-25'), eve: fel.includes('2026-12-31'), ordinary: fel.includes('2026-12-28'),
+             tue: tue && [tue.start.getHours(), tue.end && tue.end.getHours(), tue.allDay] };
+  });
+  ok(!r.xmas && !r.eve && r.ordinary, 'No CVI Fellowship on major holidays, ordinary days kept: ' + JSON.stringify(r));
+  ok(r.tue && r.tue[0] === 16 && r.tue[1] === 19 && !r.tue[2], 'Tuesday in the Community runs 4–7 pm: ' + JSON.stringify(r.tue));
+  ok(p.errors.length === 0, 'No errors: ' + p.errors.join(' | '));
+  await p.context().close();
+}
+
 // ---------------------------------------------------------------- 9. Reduced motion
 section('Reduced motion');
 {
